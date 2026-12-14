@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_theme.dart';
 import '../../services/auth_service.dart';
 
 class LoginPage extends StatefulWidget {
@@ -37,6 +38,24 @@ class _LoginPageState extends State<LoginPage> {
         (_) => false,
       );
     }
+  }
+
+  Future<void> _forgotPassword() async {
+    final email = _email.text.trim();
+    if (email.isEmpty || !email.contains('@')) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Enter your email address first.'),
+        behavior: SnackBarBehavior.floating,
+      ));
+      return;
+    }
+    final auth = context.read<AuthService>();
+    final error = await auth.sendPasswordReset(email);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(error ?? 'Password reset email sent to $email.'),
+      behavior: SnackBarBehavior.floating,
+    ));
   }
 
   @override
@@ -84,6 +103,10 @@ class _LoginPageState extends State<LoginPage> {
                     : const Text('Sign in'),
               ),
               TextButton(
+                onPressed: auth.isLoading ? null : _forgotPassword,
+                child: const Text('Forgot password?'),
+              ),
+              TextButton(
                 onPressed: () =>
                     Navigator.pushReplacementNamed(context, '/signup'),
                 child: const Text('Create a school account'),
@@ -112,7 +135,8 @@ class AuthScaffold extends StatelessWidget {
             title: const Text('ASHTHVINAYAK INTERNATIONAL SCHOOL',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 16))),
+                style: TextStyle(fontSize: 16)),
+            actions: const [ThemeToggleButton(), SizedBox(width: 6)]),
         body: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),

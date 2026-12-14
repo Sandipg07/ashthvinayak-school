@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/app_theme.dart';
+
 class LandingPage extends StatelessWidget {
   final VoidCallback? onSignUp;
   final VoidCallback? onSignIn;
@@ -9,23 +11,34 @@ class LandingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final accent = context.isDarkMode ? scheme.primary : const Color(0xFF1976D2);
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.kitSurface,
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            if (constraints.maxWidth >= 900) {
-              return _buildDesktopLayout(context);
-            } else {
-              return _buildMobileLayout(context);
-            }
-          },
+        child: Stack(
+          children: [
+            Positioned(
+              top: 8,
+              right: 12,
+              child: ThemeToggleButton(tooltip: 'Switch theme'),
+            ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth >= 900) {
+                  return _buildDesktopLayout(context, accent);
+                } else {
+                  return _buildMobileLayout(context, accent);
+                }
+              },
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildDesktopLayout(BuildContext context) {
+  Widget _buildDesktopLayout(BuildContext context, Color accent) {
     return Row(
       children: [
         Expanded(
@@ -38,24 +51,24 @@ class LandingPage extends StatelessWidget {
               children: [
                 Text(
                   'ASHTHVINAYAK\nINTERNATIONAL SCHOOL',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 29,
                     height: 1.1,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1976D2),
+                    color: accent,
                   ),
                 ),
                 const SizedBox(height: 24),
                 Text(
                   'Complete School Management System for Modern Indian Schools',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w400,
-                    color: const Color(0xFF424242),
+                    color: context.kitInk,
                   ),
                 ),
                 const SizedBox(height: 40),
-                _buildFeaturesList(),
+                _buildFeaturesList(context),
                 const SizedBox(height: 40),
                 Row(
                   children: [
@@ -63,18 +76,18 @@ class LandingPage extends StatelessWidget {
                       child: ElevatedButton(
                         onPressed: onSignIn,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF1976D2),
+                          backgroundColor: accent,
+                          foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
                         ),
-                        child: Text(
+                        child: const Text(
                           'Sign In',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
-                            color: Colors.white,
                           ),
                         ),
                       ),
@@ -84,21 +97,18 @@ class LandingPage extends StatelessWidget {
                       child: OutlinedButton(
                         onPressed: onSignUp,
                         style: OutlinedButton.styleFrom(
-                          side: const BorderSide(
-                            color: Color(0xFF1976D2),
-                            width: 2,
-                          ),
+                          side: BorderSide(color: accent, width: 2),
+                          foregroundColor: accent,
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
                         ),
-                        child: Text(
+                        child: const Text(
                           'Sign Up',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF1976D2),
                           ),
                         ),
                       ),
@@ -110,7 +120,7 @@ class LandingPage extends StatelessWidget {
                         icon: const Icon(Icons.visibility_outlined, size: 18),
                         label: const Text('View demo'),
                         style: TextButton.styleFrom(
-                          foregroundColor: const Color(0xFF1976D2),
+                          foregroundColor: accent,
                           padding: const EdgeInsets.symmetric(vertical: 16),
                         ),
                       ),
@@ -129,13 +139,13 @@ class LandingPage extends StatelessWidget {
               height: 360,
               margin: const EdgeInsets.all(32),
               decoration: BoxDecoration(
-                color: const Color(0xFFEAF3FF),
+                color: context.kitWash(accent, light: .08, dark: .16),
                 borderRadius: BorderRadius.circular(32),
               ),
-              child: const Center(
+              child: Center(
                 child: Icon(
                   Icons.account_balance_outlined,
-                  color: Color(0xFF1976D2),
+                  color: accent,
                   size: 150,
                 ),
               ),
@@ -146,7 +156,7 @@ class LandingPage extends StatelessWidget {
     );
   }
 
-  Widget _buildMobileLayout(BuildContext context) {
+  Widget _buildMobileLayout(BuildContext context, Color accent) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -155,13 +165,16 @@ class LandingPage extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                'ASHTHVINAYAK\nINTERNATIONAL SCHOOL',
-                style: const TextStyle(
-                  fontSize: 25,
-                  height: 1.1,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1976D2),
+              Flexible(
+                child: Text(
+                  'ASHTHVINAYAK\nINTERNATIONAL SCHOOL',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 25,
+                    height: 1.1,
+                    fontWeight: FontWeight.w700,
+                    color: accent,
+                  ),
                 ),
               ),
             ],
@@ -169,14 +182,14 @@ class LandingPage extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             'Complete School Management System for Modern Indian Schools',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w400,
-              color: const Color(0xFF424242),
+              color: context.kitInk,
             ),
           ),
           const SizedBox(height: 40),
-          _buildFeaturesList(),
+          _buildFeaturesList(context),
           const SizedBox(height: 40),
           Column(
             children: [
@@ -185,18 +198,18 @@ class LandingPage extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: onSignIn,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1976D2),
+                    backgroundColor: accent,
+                    foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  child: Text(
+                  child: const Text(
                     'Sign In',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
                     ),
                   ),
                 ),
@@ -207,21 +220,18 @@ class LandingPage extends StatelessWidget {
                 child: OutlinedButton(
                   onPressed: onSignUp,
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(
-                      color: Color(0xFF1976D2),
-                      width: 2,
-                    ),
+                    side: BorderSide(color: accent, width: 2),
+                    foregroundColor: accent,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  child: Text(
+                  child: const Text(
                     'Sign Up',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF1976D2),
                     ),
                   ),
                 ),
@@ -234,7 +244,7 @@ class LandingPage extends StatelessWidget {
                   icon: const Icon(Icons.visibility_outlined, size: 18),
                   label: const Text('Explore the dashboard demo'),
                   style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFF1976D2),
+                    foregroundColor: accent,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                 ),
@@ -246,48 +256,34 @@ class LandingPage extends StatelessWidget {
     );
   }
 
-  Widget _buildFeaturesList() {
+  Widget _buildFeaturesList(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildFeatureRow(
-          Icons.check_circle,
-          'CBSE & ICSE Exam Management',
-        ),
+        _buildFeatureRow(context, 'CBSE & ICSE Exam Management'),
         const SizedBox(height: 12),
-        _buildFeatureRow(
-          Icons.check_circle,
-          'Integrated Fee Collection',
-        ),
+        _buildFeatureRow(context, 'Integrated Fee Collection'),
         const SizedBox(height: 12),
-        _buildFeatureRow(
-          Icons.check_circle,
-          'Parent Mobile App',
-        ),
+        _buildFeatureRow(context, 'Parent Mobile App'),
         const SizedBox(height: 12),
-        _buildFeatureRow(
-          Icons.check_circle,
-          'Digital Certificates',
-        ),
+        _buildFeatureRow(context, 'Digital Certificates'),
       ],
     );
   }
 
-  Widget _buildFeatureRow(IconData icon, String text) {
+  Widget _buildFeatureRow(BuildContext context, String text) {
     return Row(
       children: [
-        Icon(
-          icon,
-          color: const Color(0xFF4CAF50),
-          size: 20,
-        ),
+        const Icon(Icons.check_circle, color: Color(0xFF4CAF50), size: 20),
         const SizedBox(width: 8),
-        Text(
-          text,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w400,
-            color: const Color(0xFF333333),
+        Flexible(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w400,
+              color: context.kitInk,
+            ),
           ),
         ),
       ],

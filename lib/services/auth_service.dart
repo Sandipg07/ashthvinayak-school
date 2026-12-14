@@ -1,12 +1,26 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 class AuthService extends ChangeNotifier {
+  AuthService() {
+    if (Firebase.apps.isEmpty) return;
+    // Keep the signed-in user after a page reload or token refresh so the
+    // workspace stays in live mode instead of falling back to demo data.
+    _authSubscription = _auth.authStateChanges().listen((user) {
+      if (user?.uid == _user?.uid) return;
+      _user = user;
+      notifyListeners();
+    });
+  }
+
   FirebaseAuth get _auth => FirebaseAuth.instance;
   FirebaseFirestore get _firestore => FirebaseFirestore.instance;
 
+  StreamSubscription<User?>? _authSubscription;
   User? _user;
   bool _isLoading = false;
   String? _error;
@@ -161,6 +175,29 @@ class AuthService extends ChangeNotifier {
     }
   }
 
+  // Password recovery email for an existing school account.
+  Future<String?> sendPasswordReset(String email) async {
+    if (Firebase.apps.isEmpty) {
+      _setError(
+          'Firebase is not configured. Password reset is unavailable in preview mode.');
+      return _error;
+    }
+    _setLoading(true);
+    _clearError();
+    try {
+      await _auth.sendPasswordResetEmail(email: email.trim());
+      return null;
+    } on FirebaseAuthException catch (e) {
+      _setError(_getAuthErrorMessage(e.code));
+      return _error;
+    } catch (_) {
+      _setError('Could not send the password reset email.');
+      return _error;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
   // Verify Security PIN
   Future<bool> verifySecurityPin({
     required String userId,
@@ -181,6 +218,12 @@ class AuthService extends ChangeNotifier {
     await _auth.signOut();
     _user = null;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
   }
 
   // Helper methods

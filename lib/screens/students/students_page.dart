@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+
+import '../../widgets/module_kit.dart';
 import 'package:provider/provider.dart';
 
 import '../../services/edunexa_api.dart';
 
-const _studentNavy = Color(0xFF14233B);
 const _studentBlue = Color(0xFF2864E8);
-const _studentMuted = Color(0xFF718096);
 
 class StudentRecord {
   const StudentRecord({
@@ -193,9 +193,17 @@ class _StudentsPageState extends State<StudentsPage> {
     if (_apiMode && _apiError != null) {
       return _ApiErrorState(message: _apiError!, onRetry: _loadStudents);
     }
+    final gradeOptions = <String>[
+      'All grades',
+      ...(_apiMode && _classes.isNotEmpty
+          ? _classes.keys
+          : List.generate(10, (i) => 'Grade ${i + 1}')),
+    ];
+    final gradeValue = gradeOptions.contains(_grade) ? _grade : 'All grades';
     final query = _search.text.toLowerCase().trim();
     final filtered = _students.where((student) {
-      final gradeMatches = _grade == 'All grades' || student.grade == _grade;
+      final gradeMatches =
+          gradeValue == 'All grades' || student.grade == gradeValue;
       final queryMatches = query.isEmpty ||
           student.name.toLowerCase().contains(query) ||
           student.id.toLowerCase().contains(query) ||
@@ -206,18 +214,18 @@ class _StudentsPageState extends State<StudentsPage> {
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       LayoutBuilder(builder: (context, box) {
-        final title = const Column(
+        final title = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Students',
                   style: TextStyle(
-                      color: _studentNavy,
+                      color: context.kitInk,
                       fontSize: 26,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.6)),
               SizedBox(height: 6),
               Text('Student records and guardian contacts',
-                  style: TextStyle(color: _studentMuted, fontSize: 13)),
+                  style: TextStyle(color: context.kitSubtle, fontSize: 13)),
             ]);
         final actions = Row(mainAxisSize: MainAxisSize.min, children: [
           OutlinedButton.icon(
@@ -226,8 +234,8 @@ class _StudentsPageState extends State<StudentsPage> {
             icon: const Icon(Icons.upload_file_outlined, size: 17),
             label: const Text('Import'),
             style: OutlinedButton.styleFrom(
-                foregroundColor: _studentNavy,
-                side: const BorderSide(color: Color(0xFFE0E6EF)),
+                foregroundColor: context.kitInk,
+                side: BorderSide(color: context.kitLine),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10))),
           ),
@@ -267,18 +275,18 @@ class _StudentsPageState extends State<StudentsPage> {
                 decoration: InputDecoration(
                   hintText: 'Search name, student ID, guardian...',
                   hintStyle:
-                      const TextStyle(color: Color(0xFF9AA5B5), fontSize: 11),
+                      TextStyle(color: context.kitSubtle, fontSize: 11),
                   prefixIcon:
-                      const Icon(Icons.search, size: 18, color: _studentMuted),
+                      Icon(Icons.search, size: 18, color: context.kitSubtle),
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: context.kitSurface,
                   contentPadding: EdgeInsets.zero,
                   border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFE8EDF4))),
+                      borderSide: BorderSide(color: context.kitLine)),
                   enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFE8EDF4))),
+                      borderSide: BorderSide(color: context.kitLine)),
                 ),
               ),
             ),
@@ -286,17 +294,14 @@ class _StudentsPageState extends State<StudentsPage> {
               height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.kitSurface,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFE8EDF4))),
+                  border: Border.all(color: context.kitLine)),
               child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
-                value: _grade,
-                style: const TextStyle(color: _studentNavy, fontSize: 12),
-                items: [
-                  'All grades',
-                  ...List.generate(10, (i) => 'Grade ${i + 1}')
-                ]
+                value: gradeValue,
+                style: TextStyle(color: context.kitInk, fontSize: 12),
+                items: gradeOptions
                     .map((grade) =>
                         DropdownMenuItem(value: grade, child: Text(grade)))
                     .toList(),
@@ -305,21 +310,21 @@ class _StudentsPageState extends State<StudentsPage> {
               )),
             ),
             Text('${filtered.length} students',
-                style: const TextStyle(color: _studentMuted, fontSize: 12)),
+                style: TextStyle(color: context.kitSubtle, fontSize: 12)),
           ]),
       const SizedBox(height: 16),
       Container(
         width: double.infinity,
         decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.kitSurface,
             borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: const Color(0xFFEBEFF5))),
+            border: Border.all(color: context.kitLine)),
         child: filtered.isEmpty
-            ? const Padding(
+            ? Padding(
                 padding: EdgeInsets.all(40),
                 child: Center(
                     child: Text('No students match your search.',
-                        style: TextStyle(color: _studentMuted))))
+                        style: TextStyle(color: context.kitSubtle))))
             : width < 760
                 ? Column(children: [
                     for (var i = 0; i < filtered.length; i++)
@@ -335,9 +340,9 @@ class _StudentsPageState extends State<StudentsPage> {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         decoration: BoxDecoration(
-            color: const Color(0xFFFFF8E8),
+            color: context.kitWash(kKitAmber),
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: const Color(0xFFF5E7C2))),
+            border: Border.all(color: context.kitWashLine(kKitAmber))),
         child: Row(children: [
           Icon(Icons.visibility_outlined, size: 16, color: Color(0xFF9D7628)),
           SizedBox(width: 9),
@@ -365,7 +370,7 @@ class _StudentsPageState extends State<StudentsPage> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
           builder: (context, refresh) => AlertDialog(
-                title: const Text('Add a demo student'),
+                title: Text(_apiMode ? 'Add a student' : 'Add a demo student'),
                 content: SizedBox(
                     width: 420,
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -441,9 +446,6 @@ class _StudentsPageState extends State<StudentsPage> {
                 ],
               )),
     );
-    name.dispose();
-    guardian.dispose();
-    dateOfBirth.dispose();
     if (record == null || !mounted) return;
     if (_apiMode) {
       try {
@@ -509,15 +511,15 @@ class _ApiErrorState extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 500),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.cloud_off_outlined,
-                size: 36, color: _studentMuted),
+            Icon(Icons.cloud_off_outlined,
+                size: 36, color: context.kitSubtle),
             const SizedBox(height: 12),
             const Text('Could not load school data',
                 style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             Text(message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: _studentMuted)),
+                style: TextStyle(color: context.kitSubtle)),
             const SizedBox(height: 16),
             OutlinedButton.icon(
                 onPressed: onRetry,
@@ -541,8 +543,8 @@ class _StudentTable extends StatelessWidget {
           dataRowMaxHeight: 62,
           horizontalMargin: 22,
           columnSpacing: 34,
-          headingTextStyle: const TextStyle(
-              color: _studentMuted, fontSize: 10, fontWeight: FontWeight.w700),
+          headingTextStyle: TextStyle(
+              color: context.kitSubtle, fontSize: 10, fontWeight: FontWeight.w700),
           columns: const [
             DataColumn(label: Text('STUDENT')),
             DataColumn(label: Text('STUDENT ID')),
@@ -556,7 +558,7 @@ class _StudentTable extends StatelessWidget {
                     DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
                       CircleAvatar(
                           radius: 16,
-                          backgroundColor: const Color(0xFFEAF0FF),
+                          backgroundColor: context.kitWash(kKitBlue),
                           child: Text(
                               student.name
                                   .split(' ')
@@ -569,26 +571,26 @@ class _StudentTable extends StatelessWidget {
                                   fontWeight: FontWeight.w700))),
                       const SizedBox(width: 10),
                       Text(student.name,
-                          style: const TextStyle(
-                              color: _studentNavy,
+                          style: TextStyle(
+                              color: context.kitInk,
                               fontSize: 11,
                               fontWeight: FontWeight.w600))
                     ])),
                     DataCell(Text(student.id,
-                        style: const TextStyle(
-                            color: _studentMuted, fontSize: 11))),
+                        style: TextStyle(
+                            color: context.kitSubtle, fontSize: 11))),
                     DataCell(Text('${student.grade} ${student.section}',
-                        style: const TextStyle(
-                            color: _studentNavy, fontSize: 11))),
+                        style: TextStyle(
+                            color: context.kitInk, fontSize: 11))),
                     DataCell(Text(student.guardian,
-                        style: const TextStyle(
-                            color: _studentMuted, fontSize: 11))),
+                        style: TextStyle(
+                            color: context.kitSubtle, fontSize: 11))),
                     DataCell(_StatusPill(student.status)),
                     DataCell(IconButton(
                         tooltip: 'View student details',
                         onPressed: () => onSelect(student),
-                        icon: const Icon(Icons.more_horiz,
-                            size: 19, color: _studentMuted))),
+                        icon: Icon(Icons.more_horiz,
+                            size: 19, color: context.kitSubtle))),
                   ]))
               .toList(),
         ),
@@ -608,7 +610,7 @@ class _MobileStudent extends StatelessWidget {
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
           leading: CircleAvatar(
-              backgroundColor: const Color(0xFFEAF0FF),
+              backgroundColor: context.kitWash(kKitBlue),
               child: Text(
                   student.name.split(' ').map((part) => part[0]).take(2).join(),
                   style: const TextStyle(
@@ -616,20 +618,20 @@ class _MobileStudent extends StatelessWidget {
                       fontSize: 11,
                       fontWeight: FontWeight.w700))),
           title: Text(student.name,
-              style: const TextStyle(
-                  color: _studentNavy,
+              style: TextStyle(
+                  color: context.kitInk,
                   fontSize: 12,
                   fontWeight: FontWeight.w600)),
           subtitle: Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                   '${student.id}  ·  ${student.grade} ${student.section}',
-                  style: const TextStyle(color: _studentMuted, fontSize: 10))),
-          trailing: const Icon(Icons.chevron_right, color: _studentMuted),
+                  style: TextStyle(color: context.kitSubtle, fontSize: 10))),
+          trailing: Icon(Icons.chevron_right, color: context.kitSubtle),
         ),
         if (divider)
-          const Divider(
-              height: 1, indent: 70, endIndent: 14, color: Color(0xFFEEF1F6)),
+          Divider(
+              height: 1, indent: 70, endIndent: 14, color: context.kitLine),
       ]);
 }
 
@@ -639,11 +641,11 @@ class _StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = status == 'Active';
-    final color = active ? const Color(0xFF15966A) : const Color(0xFFB77B15);
+    final color = active ? context.kitGood : context.kitWarn;
     return Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
         decoration: BoxDecoration(
-            color: active ? const Color(0xFFE9F8F1) : const Color(0xFFFFF5E3),
+            color: active ? context.kitWash(kKitGreen) : context.kitWash(kKitAmber),
             borderRadius: BorderRadius.circular(16)),
         child: Text(status,
             style: TextStyle(
@@ -662,11 +664,11 @@ class _DetailRow extends StatelessWidget {
         SizedBox(
             width: 90,
             child: Text(label,
-                style: const TextStyle(color: _studentMuted, fontSize: 12))),
+                style: TextStyle(color: context.kitSubtle, fontSize: 12))),
         Expanded(
             child: Text(value,
-                style: const TextStyle(
-                    color: _studentNavy,
+                style: TextStyle(
+                    color: context.kitInk,
                     fontWeight: FontWeight.w600,
                     fontSize: 12)))
       ]));

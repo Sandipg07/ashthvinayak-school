@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+
+import '../../widgets/module_kit.dart';
 import 'package:provider/provider.dart';
 
 import '../../services/edunexa_api.dart';
 
-const _attendanceNavy = Color(0xFF14233B);
 const _attendanceBlue = Color(0xFF2864E8);
-const _attendanceMuted = Color(0xFF718096);
 
 class _AttendanceStudent {
   _AttendanceStudent(this.name, this.id, this.grade, this.section, this.status,
@@ -124,7 +124,7 @@ class _AttendancePageState extends State<AttendancePage> {
     if (_apiMode && _apiError != null) {
       return Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Icon(Icons.cloud_off_outlined, size: 36, color: _attendanceMuted),
+        Icon(Icons.cloud_off_outlined, size: 36, color: context.kitSubtle),
         const SizedBox(height: 10),
         const Text('Could not load attendance'),
         const SizedBox(height: 6),
@@ -153,17 +153,16 @@ class _AttendancePageState extends State<AttendancePage> {
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       LayoutBuilder(builder: (context, box) {
-        const title =
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        final title = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Attendance',
               style: TextStyle(
-                  color: _attendanceNavy,
+                  color: context.kitInk,
                   fontSize: 26,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.6)),
           SizedBox(height: 6),
           Text('Record today’s attendance by class',
-              style: TextStyle(color: _attendanceMuted, fontSize: 13)),
+              style: TextStyle(color: context.kitSubtle, fontSize: 13)),
         ]);
         final save = FilledButton.icon(
           onPressed: _saving ? null : _save,
@@ -210,8 +209,8 @@ class _AttendancePageState extends State<AttendancePage> {
               icon: const Icon(Icons.calendar_today_outlined, size: 16),
               label: Text('Today · ${_todayLabel()}'),
               style: OutlinedButton.styleFrom(
-                  foregroundColor: _attendanceNavy,
-                  side: const BorderSide(color: Color(0xFFE0E6EF)),
+                  foregroundColor: context.kitInk,
+                  side: BorderSide(color: context.kitLine),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10)),
                   padding:
@@ -226,19 +225,19 @@ class _AttendancePageState extends State<AttendancePage> {
                 decoration: InputDecoration(
                     hintText: 'Search students...',
                     hintStyle:
-                        const TextStyle(color: Color(0xFF9AA5B5), fontSize: 11),
-                    prefixIcon: const Icon(Icons.search,
-                        size: 18, color: _attendanceMuted),
+                        TextStyle(color: context.kitSubtle, fontSize: 11),
+                    prefixIcon: Icon(Icons.search,
+                        size: 18, color: context.kitSubtle),
                     filled: true,
-                    fillColor: Colors.white,
+                    fillColor: context.kitSurface,
                     contentPadding: EdgeInsets.zero,
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Color(0xFFE8EDF4))),
+                        borderSide: BorderSide(color: context.kitLine)),
                     enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
                         borderSide:
-                            const BorderSide(color: Color(0xFFE8EDF4)))),
+                            BorderSide(color: context.kitLine))),
               ),
             ),
           ]),
@@ -264,7 +263,7 @@ class _AttendancePageState extends State<AttendancePage> {
               child: _CountCard(
                   label: 'Present',
                   value: '$present',
-                  color: const Color(0xFF15966A),
+                  color: context.kitGood,
                   icon: Icons.check_circle_outline)),
           SizedBox(
               width: cardWidth,
@@ -286,26 +285,26 @@ class _AttendancePageState extends State<AttendancePage> {
       Container(
         width: double.infinity,
         decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.kitSurface,
             borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: const Color(0xFFEBEFF5))),
+            border: Border.all(color: context.kitLine)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
               padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
               child: Row(children: [
-                const Expanded(
+                Expanded(
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                       Text('Class roster',
                           style: TextStyle(
-                              color: _attendanceNavy,
+                              color: context.kitInk,
                               fontSize: 14,
                               fontWeight: FontWeight.w700)),
                       SizedBox(height: 4),
                       Text('Tap a status to update attendance',
                           style:
-                              TextStyle(color: _attendanceMuted, fontSize: 11))
+                              TextStyle(color: context.kitSubtle, fontSize: 11))
                     ])),
                 TextButton(
                     onPressed: () => setState(() {
@@ -315,13 +314,13 @@ class _AttendancePageState extends State<AttendancePage> {
                         }),
                     child: const Text('Mark all present')),
               ])),
-          const Divider(height: 1, color: Color(0xFFEEF1F6)),
+          Divider(height: 1, color: context.kitLine),
           if (visibleStudents.isEmpty)
-            const Padding(
+            Padding(
                 padding: EdgeInsets.all(30),
                 child: Center(
                     child: Text('No students match your search.',
-                        style: TextStyle(color: _attendanceMuted))))
+                        style: TextStyle(color: context.kitSubtle))))
           else
             for (var i = 0; i < visibleStudents.length; i++) ...[
               _AttendanceRow(
@@ -330,11 +329,11 @@ class _AttendancePageState extends State<AttendancePage> {
                   onStatus: (status) =>
                       setState(() => visibleStudents[i].status = status)),
               if (i < visibleStudents.length - 1)
-                const Divider(
+                Divider(
                     height: 1,
                     indent: 18,
                     endIndent: 18,
-                    color: Color(0xFFEEF1F6)),
+                    color: context.kitLine),
             ],
           const SizedBox(height: 4),
         ]),
@@ -344,9 +343,9 @@ class _AttendancePageState extends State<AttendancePage> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(
-              color: const Color(0xFFFFF8E8),
+              color: context.kitWash(kKitAmber),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFF5E7C2))),
+              border: Border.all(color: context.kitWashLine(kKitAmber))),
           child: Row(children: [
             Icon(Icons.visibility_outlined, size: 16, color: Color(0xFF9D7628)),
             SizedBox(width: 9),
@@ -439,13 +438,13 @@ class _FilterDropdown extends StatelessWidget {
       height: 44,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.kitSurface,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFFE8EDF4))),
+          border: Border.all(color: context.kitLine)),
       child: DropdownButtonHideUnderline(
           child: DropdownButton<String>(
               value: value,
-              style: const TextStyle(color: _attendanceNavy, fontSize: 12),
+              style: TextStyle(color: context.kitInk, fontSize: 12),
               items: values
                   .map((option) => DropdownMenuItem(
                       value: option, child: Text('$label: $option')))
@@ -469,9 +468,9 @@ class _CountCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.kitSurface,
           borderRadius: BorderRadius.circular(13),
-          border: Border.all(color: const Color(0xFFEBEFF5))),
+          border: Border.all(color: context.kitLine)),
       child: Row(children: [
         Container(
             width: 36,
@@ -485,11 +484,11 @@ class _CountCard extends StatelessWidget {
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(label,
-              style: const TextStyle(color: _attendanceMuted, fontSize: 11)),
+              style: TextStyle(color: context.kitSubtle, fontSize: 11)),
           const SizedBox(height: 3),
           Text(value,
-              style: const TextStyle(
-                  color: _attendanceNavy,
+              style: TextStyle(
+                  color: context.kitInk,
                   fontSize: 19,
                   fontWeight: FontWeight.w700))
         ]))
@@ -507,7 +506,7 @@ class _AttendanceRow extends StatelessWidget {
     final identity = Row(children: [
       CircleAvatar(
           radius: 16,
-          backgroundColor: const Color(0xFFEAF0FF),
+          backgroundColor: context.kitWash(kKitBlue),
           child: Text(
               student.name.split(' ').map((part) => part[0]).take(2).join(),
               style: const TextStyle(
@@ -519,20 +518,20 @@ class _AttendanceRow extends StatelessWidget {
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(student.name,
-            style: const TextStyle(
-                color: _attendanceNavy,
+            style: TextStyle(
+                color: context.kitInk,
                 fontSize: 11,
                 fontWeight: FontWeight.w600)),
         const SizedBox(height: 3),
         Text(student.id,
-            style: const TextStyle(color: _attendanceMuted, fontSize: 9)),
+            style: TextStyle(color: context.kitSubtle, fontSize: 9)),
       ])),
     ]);
     final statuses = Wrap(spacing: 6, children: [
       _StatusChoice(
           label: 'Present',
           selected: student.status == 'Present',
-          color: const Color(0xFF15966A),
+          color: context.kitGood,
           onTap: () => onStatus('Present')),
       _StatusChoice(
           label: 'Absent',
@@ -561,8 +560,8 @@ class _AttendanceRow extends StatelessWidget {
               Expanded(
                   flex: 2,
                   child: Text('${student.grade} ${student.section}',
-                      style: const TextStyle(
-                          color: _attendanceMuted, fontSize: 11))),
+                      style: TextStyle(
+                          color: context.kitSubtle, fontSize: 11))),
               statuses
             ]),
     );
@@ -586,15 +585,15 @@ class _StatusChoice extends StatelessWidget {
       child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
           decoration: BoxDecoration(
-              color: selected ? color.withValues(alpha: .1) : Colors.white,
+              color: selected ? color.withValues(alpha: .1) : context.kitSurface,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
                   color: selected
                       ? color.withValues(alpha: .32)
-                      : const Color(0xFFE8EDF4))),
+                      : context.kitLine)),
           child: Text(label,
               style: TextStyle(
-                  color: selected ? color : _attendanceMuted,
+                  color: selected ? color : context.kitSubtle,
                   fontSize: 9,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500))));
 }

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
+
+import '../../widgets/module_kit.dart';
 import 'package:provider/provider.dart';
 import 'dart:math';
 
 import '../../services/edunexa_api.dart';
 
-const _feeNavy = Color(0xFF14233B);
 const _feeBlue = Color(0xFF2864E8);
-const _feeMuted = Color(0xFF718096);
 
 class _FeeAccount {
   _FeeAccount(
@@ -159,7 +159,7 @@ class _FeesPageState extends State<FeesPage> {
     if (_apiMode && _apiError != null) {
       return Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Icon(Icons.cloud_off_outlined, size: 36, color: _feeMuted),
+        Icon(Icons.cloud_off_outlined, size: 36, color: context.kitSubtle),
         const SizedBox(height: 10),
         const Text('Could not load fee accounts'),
         const SizedBox(height: 6),
@@ -188,17 +188,16 @@ class _FeesPageState extends State<FeesPage> {
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       LayoutBuilder(builder: (context, box) {
-        const title =
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        final title = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Fees & collection',
               style: TextStyle(
-                  color: _feeNavy,
+                  color: context.kitInk,
                   fontSize: 26,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.6)),
           SizedBox(height: 6),
           Text('Review balances and record school fee payments',
-              style: TextStyle(color: _feeMuted, fontSize: 13)),
+              style: TextStyle(color: context.kitSubtle, fontSize: 13)),
         ]);
         final action = FilledButton.icon(
             onPressed: _recordPayment,
@@ -234,7 +233,7 @@ class _FeesPageState extends State<FeesPage> {
                   label: 'Collected',
                   value: _formatRupees(collected),
                   caption: 'Across listed accounts',
-                  color: const Color(0xFF15966A),
+                  color: context.kitGood,
                   icon: Icons.payments_outlined)),
           SizedBox(
               width: width,
@@ -272,18 +271,18 @@ class _FeesPageState extends State<FeesPage> {
               decoration: InputDecoration(
                 hintText: 'Search student or guardian...',
                 hintStyle:
-                    const TextStyle(color: Color(0xFF9AA5B5), fontSize: 11),
+                    TextStyle(color: context.kitSubtle, fontSize: 11),
                 prefixIcon:
-                    const Icon(Icons.search, size: 18, color: _feeMuted),
+                    Icon(Icons.search, size: 18, color: context.kitSubtle),
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: context.kitSurface,
                 contentPadding: EdgeInsets.zero,
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFE8EDF4))),
+                    borderSide: BorderSide(color: context.kitLine)),
                 enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFE8EDF4))),
+                    borderSide: BorderSide(color: context.kitLine)),
               ),
             ),
           ),
@@ -293,22 +292,22 @@ class _FeesPageState extends State<FeesPage> {
                 selected: _status == choice,
                 onTap: () => setState(() => _status = choice)),
           Text('${accounts.length} accounts',
-              style: const TextStyle(color: _feeMuted, fontSize: 11)),
+              style: TextStyle(color: context.kitSubtle, fontSize: 11)),
         ],
       ),
       const SizedBox(height: 14),
       Container(
           width: double.infinity,
           decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.kitSurface,
               borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: const Color(0xFFEBEFF5))),
+              border: Border.all(color: context.kitLine)),
           child: accounts.isEmpty
-              ? const Padding(
+              ? Padding(
                   padding: EdgeInsets.all(38),
                   child: Center(
                       child: Text('No fee accounts match your filters.',
-                          style: TextStyle(color: _feeMuted))))
+                          style: TextStyle(color: context.kitSubtle))))
               : MediaQuery.sizeOf(context).width < 760
                   ? Column(children: [
                       for (var i = 0; i < accounts.length; i++)
@@ -327,9 +326,9 @@ class _FeesPageState extends State<FeesPage> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(
-              color: const Color(0xFFFFF8E8),
+              color: context.kitWash(kKitAmber),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFF5E7C2))),
+              border: Border.all(color: context.kitWashLine(kKitAmber))),
           child: Row(children: [
             Icon(Icons.visibility_outlined, size: 16, color: Color(0xFF9D7628)),
             SizedBox(width: 9),
@@ -436,7 +435,6 @@ class _FeesPageState extends State<FeesPage> {
                 ],
               )),
     );
-    amount.dispose();
     if (result == null || !mounted) return;
     if (_apiMode) {
       final accountId = result.account.accountId;
@@ -488,9 +486,9 @@ class _FeesPageState extends State<FeesPage> {
                     Text('Paid to date: ${_formatRupees(account.paid)}'),
                     Text('Balance: ${_formatRupees(account.balance)}'),
                     const SizedBox(height: 14),
-                    const Text('SAMPLE ONLY · NOT A VALID PAYMENT RECEIPT',
+                    Text('SAMPLE ONLY · NOT A VALID PAYMENT RECEIPT',
                         style: TextStyle(
-                            color: Color(0xFFB77B15),
+                            color: context.kitWarn,
                             fontSize: 10,
                             fontWeight: FontWeight.w700))
                   ]),
@@ -531,9 +529,9 @@ class _FeeSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.kitSurface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFEBEFF5))),
+          border: Border.all(color: context.kitLine)),
       child: Row(children: [
         Container(
             width: 38,
@@ -546,14 +544,14 @@ class _FeeSummaryCard extends StatelessWidget {
         Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: const TextStyle(color: _feeMuted, fontSize: 11)),
+          Text(label, style: TextStyle(color: context.kitSubtle, fontSize: 11)),
           const SizedBox(height: 3),
           Text(value,
-              style: const TextStyle(
-                  color: _feeNavy, fontSize: 20, fontWeight: FontWeight.w700)),
+              style: TextStyle(
+                  color: context.kitInk, fontSize: 20, fontWeight: FontWeight.w700)),
           const SizedBox(height: 3),
           Text(caption,
-              style: const TextStyle(color: Color(0xFF9AA5B5), fontSize: 9))
+              style: TextStyle(color: context.kitSubtle, fontSize: 9))
         ]))
       ]));
 }
@@ -571,15 +569,15 @@ class _StatusFilter extends StatelessWidget {
       child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           decoration: BoxDecoration(
-              color: selected ? const Color(0xFFEFF3FF) : Colors.white,
+              color: selected ? context.kitWash(kKitBlue) : context.kitSurface,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
                   color: selected
-                      ? const Color(0xFFCFDAFF)
-                      : const Color(0xFFE8EDF4))),
+                      ? context.kitWashLine(kKitBlue)
+                      : context.kitLine)),
           child: Text(label,
               style: TextStyle(
-                  color: selected ? _feeBlue : _feeMuted,
+                  color: selected ? _feeBlue : context.kitSubtle,
                   fontSize: 10,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500))));
 }
@@ -601,8 +599,8 @@ class _FeeTable extends StatelessWidget {
           dataRowMaxHeight: 62,
           horizontalMargin: 20,
           columnSpacing: 24,
-          headingTextStyle: const TextStyle(
-              color: _feeMuted, fontSize: 10, fontWeight: FontWeight.w700),
+          headingTextStyle: TextStyle(
+              color: context.kitSubtle, fontSize: 10, fontWeight: FontWeight.w700),
           columns: const [
             DataColumn(label: Text('STUDENT')),
             DataColumn(label: Text('CLASS')),
@@ -617,7 +615,7 @@ class _FeeTable extends StatelessWidget {
                     DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
                       CircleAvatar(
                           radius: 15,
-                          backgroundColor: const Color(0xFFEAF0FF),
+                          backgroundColor: context.kitWash(kKitBlue),
                           child: Text(
                               account.name
                                   .split(' ')
@@ -634,28 +632,28 @@ class _FeeTable extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(account.name,
-                                style: const TextStyle(
-                                    color: _feeNavy,
+                                style: TextStyle(
+                                    color: context.kitInk,
                                     fontSize: 10,
                                     fontWeight: FontWeight.w600)),
                             const SizedBox(height: 3),
                             Text(account.id,
-                                style: const TextStyle(
-                                    color: _feeMuted, fontSize: 9))
+                                style: TextStyle(
+                                    color: context.kitSubtle, fontSize: 9))
                           ])
                     ])),
                     DataCell(Text(account.grade,
                         style:
-                            const TextStyle(color: _feeMuted, fontSize: 10))),
+                            TextStyle(color: context.kitSubtle, fontSize: 10))),
                     DataCell(Text(_formatRupees(account.total),
-                        style: const TextStyle(color: _feeNavy, fontSize: 10))),
+                        style: TextStyle(color: context.kitInk, fontSize: 10))),
                     DataCell(Text(_formatRupees(account.paid),
-                        style: const TextStyle(color: _feeNavy, fontSize: 10))),
+                        style: TextStyle(color: context.kitInk, fontSize: 10))),
                     DataCell(Text(_formatRupees(account.balance),
                         style: TextStyle(
                             color: account.balance == 0
-                                ? _feeMuted
-                                : const Color(0xFFB77B15),
+                                ? context.kitSubtle
+                                : context.kitWarn,
                             fontSize: 10,
                             fontWeight: FontWeight.w700))),
                     DataCell(_FeeStatus(account.status)),
@@ -669,8 +667,8 @@ class _FeeTable extends StatelessWidget {
                         IconButton(
                             tooltip: 'Send demo reminder',
                             onPressed: () => onReminder(account),
-                            icon: const Icon(Icons.notifications_none_rounded,
-                                color: _feeMuted, size: 18))
+                            icon: Icon(Icons.notifications_none_rounded,
+                                color: context.kitSubtle, size: 18))
                     ]))
                   ]))
               .toList()));
@@ -692,7 +690,7 @@ class _MobileFeeRow extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(15, 13, 12, 13),
             child: Row(children: [
               CircleAvatar(
-                  backgroundColor: const Color(0xFFEAF0FF),
+                  backgroundColor: context.kitWash(kKitBlue),
                   child: Text(
                       account.name
                           .split(' ')
@@ -709,21 +707,21 @@ class _MobileFeeRow extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                     Text(account.name,
-                        style: const TextStyle(
-                            color: _feeNavy,
+                        style: TextStyle(
+                            color: context.kitInk,
                             fontSize: 11,
                             fontWeight: FontWeight.w600)),
                     const SizedBox(height: 4),
                     Text('${account.grade} · ${account.id}',
-                        style: const TextStyle(color: _feeMuted, fontSize: 9)),
+                        style: TextStyle(color: context.kitSubtle, fontSize: 9)),
                     const SizedBox(height: 8),
                     Wrap(spacing: 8, children: [
                       Text('Paid ${_formatRupees(account.paid)}',
                           style:
-                              const TextStyle(color: _feeMuted, fontSize: 9)),
+                              TextStyle(color: context.kitSubtle, fontSize: 9)),
                       Text('Due ${_formatRupees(account.balance)}',
-                          style: const TextStyle(
-                              color: Color(0xFFB77B15),
+                          style: TextStyle(
+                              color: context.kitWarn,
                               fontSize: 9,
                               fontWeight: FontWeight.w700))
                     ])
@@ -740,14 +738,14 @@ class _MobileFeeRow extends StatelessWidget {
                     IconButton(
                         tooltip: 'Send demo reminder',
                         onPressed: onReminder,
-                        icon: const Icon(Icons.notifications_none_rounded,
-                            color: _feeMuted, size: 18))
+                        icon: Icon(Icons.notifications_none_rounded,
+                            color: context.kitSubtle, size: 18))
                 ])
               ])
             ])),
         if (divider)
-          const Divider(
-              height: 1, indent: 15, endIndent: 15, color: Color(0xFFEEF1F6))
+          Divider(
+              height: 1, indent: 15, endIndent: 15, color: context.kitLine)
       ]);
 }
 
@@ -757,14 +755,14 @@ class _FeeStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = switch (status) {
-      'Paid' => const Color(0xFF15966A),
-      'Partial' => const Color(0xFFB77B15),
+      'Paid' => context.kitGood,
+      'Partial' => context.kitWarn,
       _ => const Color(0xFFE35F69)
     };
     final background = switch (status) {
-      'Paid' => const Color(0xFFE9F8F1),
-      'Partial' => const Color(0xFFFFF5E3),
-      _ => const Color(0xFFFFECEE)
+      'Paid' => context.kitWash(kKitGreen),
+      'Partial' => context.kitWash(kKitAmber),
+      _ => context.kitWash(kKitRed)
     };
     return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),

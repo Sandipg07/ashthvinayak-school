@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+
+import '../../widgets/module_kit.dart';
 import 'package:provider/provider.dart';
 
 import '../../services/edunexa_api.dart';
 
-const _admissionNavy = Color(0xFF14233B);
 const _admissionBlue = Color(0xFF2864E8);
-const _admissionMuted = Color(0xFF718096);
 
 class _Application {
   _Application(
@@ -214,7 +214,7 @@ class _AdmissionsPageState extends State<AdmissionsPage> {
     if (_apiMode && _apiError != null) {
       return Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Icon(Icons.cloud_off_outlined, size: 36, color: _admissionMuted),
+        Icon(Icons.cloud_off_outlined, size: 36, color: context.kitSubtle),
         const SizedBox(height: 10),
         const Text('Could not load admissions'),
         const SizedBox(height: 6),
@@ -244,17 +244,16 @@ class _AdmissionsPageState extends State<AdmissionsPage> {
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       LayoutBuilder(builder: (context, box) {
-        const title =
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        final title = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Admissions',
               style: TextStyle(
-                  color: _admissionNavy,
+                  color: context.kitInk,
                   fontSize: 26,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.6)),
           SizedBox(height: 6),
           Text('Review applications and required documents',
-              style: TextStyle(color: _admissionMuted, fontSize: 13)),
+              style: TextStyle(color: context.kitSubtle, fontSize: 13)),
         ]);
         final button = FilledButton.icon(
             onPressed: _addApplication,
@@ -303,7 +302,7 @@ class _AdmissionsPageState extends State<AdmissionsPage> {
               child: _AdmissionSummary(
                   label: 'Ready for review',
                   count: ready,
-                  color: const Color(0xFF15966A),
+                  color: context.kitGood,
                   icon: Icons.task_alt_outlined)),
         ]);
       }),
@@ -323,18 +322,18 @@ class _AdmissionsPageState extends State<AdmissionsPage> {
               decoration: InputDecoration(
                 hintText: 'Search student, guardian or ID...',
                 hintStyle:
-                    const TextStyle(color: Color(0xFF9AA5B5), fontSize: 11),
+                    TextStyle(color: context.kitSubtle, fontSize: 11),
                 prefixIcon:
-                    const Icon(Icons.search, size: 18, color: _admissionMuted),
+                    Icon(Icons.search, size: 18, color: context.kitSubtle),
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: context.kitSurface,
                 contentPadding: EdgeInsets.zero,
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFE8EDF4))),
+                    borderSide: BorderSide(color: context.kitLine)),
                 enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFE8EDF4))),
+                    borderSide: BorderSide(color: context.kitLine)),
               ),
             ),
           ),
@@ -350,22 +349,22 @@ class _AdmissionsPageState extends State<AdmissionsPage> {
                 selected: _filter == status,
                 onTap: () => setState(() => _filter = status)),
           Text('${filtered.length} applications',
-              style: const TextStyle(color: _admissionMuted, fontSize: 11)),
+              style: TextStyle(color: context.kitSubtle, fontSize: 11)),
         ],
       ),
       const SizedBox(height: 14),
       Container(
           width: double.infinity,
           decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.kitSurface,
               borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: const Color(0xFFEBEFF5))),
+              border: Border.all(color: context.kitLine)),
           child: filtered.isEmpty
-              ? const Padding(
+              ? Padding(
                   padding: EdgeInsets.all(38),
                   child: Center(
                       child: Text('No applications match your filters.',
-                          style: TextStyle(color: _admissionMuted))))
+                          style: TextStyle(color: context.kitSubtle))))
               : Column(children: [
                   for (var i = 0; i < filtered.length; i++)
                     _ApplicationRow(
@@ -378,9 +377,9 @@ class _AdmissionsPageState extends State<AdmissionsPage> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(
-              color: const Color(0xFFFFF8E8),
+              color: context.kitWash(kKitAmber),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFF5E7C2))),
+              border: Border.all(color: context.kitWashLine(kKitAmber))),
           child: Row(children: [
             Icon(Icons.visibility_outlined, size: 16, color: Color(0xFF9D7628)),
             SizedBox(width: 9),
@@ -415,7 +414,7 @@ class _AdmissionsPageState extends State<AdmissionsPage> {
         builder: (dialogContext) => StatefulBuilder(
             builder: (context, refresh) => AlertDialog(
                   title: Text(application.name,
-                      style: const TextStyle(color: _admissionNavy)),
+                      style: TextStyle(color: context.kitInk)),
                   content: SizedBox(
                       width: 480,
                       child: Column(
@@ -423,16 +422,16 @@ class _AdmissionsPageState extends State<AdmissionsPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('${application.grade} · ${application.id}',
-                                style: const TextStyle(
-                                    color: _admissionMuted, fontSize: 12)),
+                                style: TextStyle(
+                                    color: context.kitSubtle, fontSize: 12)),
                             const SizedBox(height: 4),
                             Text('Guardian: ${application.guardian}',
-                                style: const TextStyle(
-                                    color: _admissionMuted, fontSize: 12)),
-                            const SizedBox(height: 16),
-                            const Text('Required documents',
                                 style: TextStyle(
-                                    color: _admissionNavy,
+                                    color: context.kitSubtle, fontSize: 12)),
+                            const SizedBox(height: 16),
+                            Text('Required documents',
+                                style: TextStyle(
+                                    color: context.kitInk,
                                     fontWeight: FontWeight.w700,
                                     fontSize: 13)),
                             const SizedBox(height: 5),
@@ -453,8 +452,8 @@ class _AdmissionsPageState extends State<AdmissionsPage> {
                                     style: TextStyle(
                                         color: application.documentsReceived
                                                 .contains(document)
-                                            ? _admissionMuted
-                                            : const Color(0xFFB77B15),
+                                            ? context.kitSubtle
+                                            : context.kitWarn,
                                         fontSize: 10)),
                                 onChanged: _apiMode
                                     ? null
@@ -588,8 +587,6 @@ class _AdmissionsPageState extends State<AdmissionsPage> {
                         child: const Text('Add to demo')),
                   ],
                 )));
-    student.dispose();
-    guardian.dispose();
     if (created == null || !mounted) return;
     if (_apiMode) {
       try {
@@ -628,9 +625,9 @@ class _AdmissionSummary extends StatelessWidget {
   Widget build(BuildContext context) => Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.kitSurface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFEBEFF5))),
+          border: Border.all(color: context.kitLine)),
       child: Row(children: [
         Container(
             width: 36,
@@ -642,10 +639,10 @@ class _AdmissionSummary extends StatelessWidget {
         const SizedBox(width: 11),
         Expanded(
             child: Text(label,
-                style: const TextStyle(color: _admissionMuted, fontSize: 11))),
+                style: TextStyle(color: context.kitSubtle, fontSize: 11))),
         Text('$count',
-            style: const TextStyle(
-                color: _admissionNavy,
+            style: TextStyle(
+                color: context.kitInk,
                 fontSize: 20,
                 fontWeight: FontWeight.w700))
       ]));
@@ -664,15 +661,15 @@ class _AdmissionFilter extends StatelessWidget {
       child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
           decoration: BoxDecoration(
-              color: selected ? const Color(0xFFEFF3FF) : Colors.white,
+              color: selected ? context.kitWash(kKitBlue) : context.kitSurface,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
                   color: selected
-                      ? const Color(0xFFCFDAFF)
-                      : const Color(0xFFE8EDF4))),
+                      ? context.kitWashLine(kKitBlue)
+                      : context.kitLine)),
           child: Text(label,
               style: TextStyle(
-                  color: selected ? _admissionBlue : _admissionMuted,
+                  color: selected ? _admissionBlue : context.kitSubtle,
                   fontSize: 9,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500))));
 }
@@ -694,7 +691,7 @@ class _ApplicationRow extends StatelessWidget {
               final identity = Row(children: [
                 CircleAvatar(
                     radius: 17,
-                    backgroundColor: const Color(0xFFEAF0FF),
+                    backgroundColor: context.kitWash(kKitBlue),
                     child: Text(
                         application.name
                             .split(' ')
@@ -711,14 +708,14 @@ class _ApplicationRow extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                       Text(application.name,
-                          style: const TextStyle(
-                              color: _admissionNavy,
+                          style: TextStyle(
+                              color: context.kitInk,
                               fontSize: 11,
                               fontWeight: FontWeight.w600)),
                       const SizedBox(height: 4),
                       Text('${application.grade} · ${application.id}',
-                          style: const TextStyle(
-                              color: _admissionMuted, fontSize: 9))
+                          style: TextStyle(
+                              color: context.kitSubtle, fontSize: 9))
                     ]))
               ]);
               final status = _ApplicationStatus(application.status);
@@ -736,12 +733,12 @@ class _ApplicationRow extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                               Text(application.guardian,
-                                  style: const TextStyle(
-                                      color: _admissionNavy, fontSize: 10)),
+                                  style: TextStyle(
+                                      color: context.kitInk, fontSize: 10)),
                               Text(
                                   'Submitted ${application.submitted} · ${application.source}',
-                                  style: const TextStyle(
-                                      color: _admissionMuted, fontSize: 9))
+                                  style: TextStyle(
+                                      color: context.kitSubtle, fontSize: 9))
                             ])),
                         status,
                         action
@@ -755,18 +752,18 @@ class _ApplicationRow extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(application.guardian,
-                              style: const TextStyle(
-                                  color: _admissionNavy, fontSize: 10)),
+                              style: TextStyle(
+                                  color: context.kitInk, fontSize: 10)),
                           const SizedBox(height: 3),
                           Text(application.source,
-                              style: const TextStyle(
-                                  color: _admissionMuted, fontSize: 9))
+                              style: TextStyle(
+                                  color: context.kitSubtle, fontSize: 9))
                         ])),
                 Expanded(
                     flex: 2,
                     child: Text(application.submitted,
-                        style: const TextStyle(
-                            color: _admissionMuted, fontSize: 10))),
+                        style: TextStyle(
+                            color: context.kitSubtle, fontSize: 10))),
                 Expanded(
                     flex: 2,
                     child:
@@ -775,8 +772,8 @@ class _ApplicationRow extends StatelessWidget {
               ]);
             })),
         if (divider)
-          const Divider(
-              height: 1, indent: 16, endIndent: 16, color: Color(0xFFEEF1F6)),
+          Divider(
+              height: 1, indent: 16, endIndent: 16, color: context.kitLine),
       ]);
 }
 
@@ -786,14 +783,14 @@ class _ApplicationStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = switch (status) {
-      'Needs documents' => const Color(0xFFB77B15),
-      'Ready for review' => const Color(0xFF15966A),
+      'Needs documents' => context.kitWarn,
+      'Ready for review' => context.kitGood,
       _ => _admissionBlue
     };
     final background = switch (status) {
-      'Needs documents' => const Color(0xFFFFF5E3),
-      'Ready for review' => const Color(0xFFE9F8F1),
-      _ => const Color(0xFFEFF3FF)
+      'Needs documents' => context.kitWash(kKitAmber),
+      'Ready for review' => context.kitWash(kKitGreen),
+      _ => context.kitWash(kKitBlue)
     };
     return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),

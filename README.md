@@ -13,15 +13,26 @@ ashthvinayak_international_school/
 │   ├── main.dart
 │   ├── screens/
 │   │   ├── auth/             # Login, signup, PIN setup
-│   │   ├── dashboard/
-│   │   ├── attendance/       # Daily attendance demo
-│   │   ├── admissions/       # Admission application demo
-│   │   ├── fees/             # Fee collection demo
-│   │   ├── students/         # Student directory demo
-│   │   └── landing/
-│   └── services/             # Authentication service
+│   │   ├── dashboard/        # Workspace shell and grouped navigation
+│   │   ├── landing/
+│   │   ├── students/         # Student directory
+│   │   ├── admissions/       # Admission application queue
+│   │   ├── attendance/       # Daily attendance
+│   │   ├── academics/        # Subjects, timetable, exams, assignments
+│   │   ├── fees/             # Fee accounts and payments
+│   │   ├── reports/          # Enrollment, attendance and fee reporting
+│   │   ├── staff/            # Staff directory and leave requests
+│   │   ├── library/          # Catalogue, issue and return
+│   │   ├── transport/        # Fleet, routes, stops, allocation
+│   │   ├── inventory/        # Stock register and movements
+│   │   ├── visitors/         # Gate log and check-in/out
+│   │   ├── communication/    # Announcements and publishing
+│   │   └── settings/         # Academic years, classes, settings, audit
+│   ├── services/             # Auth service and shared API client
+│   ├── core/                 # Firebase config and light/dark theme system
+│   └── widgets/              # Shared module UI kit (theme-aware)
 ├── assets/                   # Images, icons, fonts
-├── test/                     # Unit, integration, and security test locations
+├── test/                     # Unit and widget tests
 ├── api/                      # Node.js API, Neon schema migrations, auth and RLS boundary
 │   ├── migrations/
 │   └── src/
@@ -43,7 +54,7 @@ To enable Firebase auth, provide the web client values when launching, for examp
 
 ## Connect Flutter screens to the API
 
-The Students, Admissions, Attendance, Fees, and Overview screens use live API data when Firebase is initialized, a user is signed in, and both `EDUNEXA_API_BASE_URL` and `EDUNEXA_SCHOOL_ID` are supplied. Without those conditions the app stays in its clearly labeled demo mode.
+Every workspace module uses live API data when Firebase is initialized, a user is signed in, and both `EDUNEXA_API_BASE_URL` and `EDUNEXA_SCHOOL_ID` are supplied. Without those conditions the app stays in its clearly labeled demo mode with local sample records.
 
 1. Configure `api/.env` using [API setup](api/README.md), apply the database migrations, and start the API with `npm run dev` from `api/`.
 2. Add the exact Flutter web origin to `CORS_ORIGINS` in `api/.env`. The example below pins Flutter to port `55206`, which is already listed in `.env.example`.
@@ -63,7 +74,38 @@ The API checks the Firebase ID token and the matching active `school_memberships
 
 ## Current implementation slice
 
-The app includes responsive landing, login, school-account signup, first-login PIN setup, a school-admin workspace, a searchable student directory, an admission application queue, daily attendance marking, and fee collection. Choose **View demo** on the landing screen to open with sample data. With live API configuration and a signed-in Firebase account, Overview, Students, Admissions, Attendance, and Fees load and write school data through the API. See [Connect Flutter screens to the API](#connect-flutter-screens-to-the-api).
+The app includes a responsive landing page, login, school-account signup, first-login PIN setup, and a school-admin workspace with grouped navigation. The workspace covers overview, students, admissions, attendance, academics (subjects, timetable, examinations, assignments), fees, reports, staff and leave requests, library issue and return, transport fleet and routes, inventory stock movements, visitors and the gate log, announcements, and settings with the audit trail. Choose **View demo** on the landing screen to open every module with sample data.
+
+Widget tests cover the shared UI kit, tab switching in Academics, demo stock movements in Inventory, draft and publish flow in Announcements, sidebar and quick-action navigation, and the light/dark theme switch. Run `flutter test` to check them. The Playwright suite in `e2e/` repeats the main journeys in a real browser and adds the landing page, module search, the student grade filter and a phone-size screen.
+
+## Light and dark theme
+
+Every screen supports a light and a dark theme. Light keeps the original brand look (navy ink on a pale canvas with white panels); dark uses a deep navy canvas with lifted panels and light text.
+
+1. The sun/moon button in the landing page, the sign-in bar and the workspace top bar flips between light and dark instantly.
+2. **Settings → Appearance** offers System, Light and Dark, so the app can follow the device.
+3. The choice is saved in browser storage (`shared_preferences`) and applies to every screen, including dialogs, forms, badges, charts and the demo-mode notes.
+
+Theme tokens live in `lib/core/app_theme.dart` (`AppThemes`, `ThemeNotifier`, `ThemeToggleButton` and the `context.kit*` colour helpers). Module code reads surfaces and text colours from those helpers instead of hard-coded hex values, so a new screen inherits both themes automatically.
+
+## Tests
+
+```powershell
+flutter analyze
+flutter test
+```
+
+## End-to-end tests (Playwright)
+
+The `e2e/` folder holds a Playwright suite that drives the release web build in the browser. It runs the app in demo mode, so it needs no Firebase or API settings.
+
+1. Install the tools once with `cd e2e` and `npm install`, then `npx playwright install chromium`.
+2. Start the suite with `cd e2e` and `npx playwright test`.
+3. Read the report with `npx playwright show-report`. Use `npx playwright test --headed` to watch the browser.
+
+`e2e/serve.mjs` serves `build/web` on `http://127.0.0.1:4173` and builds the bundle when it is missing. The config starts this server for you and reuses one that already runs. Run `flutter build web --release` again after you change the app code, because the suite tests the built bundle, not the source files.
+
+Flutter Web paints into a canvas. The suite first activates the hidden `Enable accessibility` button, then finds elements by role and text in the DOM tree that Flutter writes for screen readers. Keep that in mind when you add a step: widgets with a label such as a tooltip or a button text are easy to target, plain canvas pixels are not.
 
 ## Important implementation status
 

@@ -3,15 +3,22 @@ import 'package:provider/provider.dart';
 
 import '../../services/auth_service.dart';
 import '../../services/edunexa_api.dart';
+import '../../widgets/module_kit.dart';
+import '../academics/academics_page.dart';
 import '../admissions/admissions_page.dart';
 import '../attendance/attendance_page.dart';
+import '../communication/communication_page.dart';
 import '../fees/fees_page.dart';
+import '../inventory/inventory_page.dart';
+import '../library/library_page.dart';
+import '../reports/reports_page.dart';
+import '../settings/settings_page.dart';
+import '../staff/staff_page.dart';
 import '../students/students_page.dart';
+import '../transport/transport_page.dart';
+import '../visitors/visitors_page.dart';
 
-const _navy = Color(0xFF14233B);
 const _blue = Color(0xFF2864E8);
-const _muted = Color(0xFF718096);
-const _canvas = Color(0xFFF5F7FB);
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -21,7 +28,7 @@ class DashboardPage extends StatefulWidget {
 }
 
 class _DashboardPageState extends State<DashboardPage> {
-  int _selectedNav = 0;
+  _WorkspaceSection _section = _WorkspaceSection.overview;
   String _period = 'This week';
   late EduNexaApi _api;
   bool _apiInitialized = false;
@@ -62,14 +69,42 @@ class _DashboardPageState extends State<DashboardPage> {
     }
   }
 
-  static const _navItems = <_NavItem>[
-    _NavItem('Overview', Icons.grid_view_rounded),
-    _NavItem('Students', Icons.groups_2_outlined),
-    _NavItem('Admissions', Icons.person_add_alt_1_outlined),
-    _NavItem('Academics', Icons.menu_book_outlined),
-    _NavItem('Attendance', Icons.fact_check_outlined),
-    _NavItem('Fees', Icons.account_balance_wallet_outlined),
-    _NavItem('Reports', Icons.bar_chart_rounded),
+  static const _navGroups = <_NavGroup>[
+    _NavGroup('SCHOOL WORKSPACE', [
+      _NavItem(_WorkspaceSection.overview, 'Overview', Icons.grid_view_rounded),
+      _NavItem(_WorkspaceSection.students, 'Students', Icons.groups_2_outlined),
+      _NavItem(_WorkspaceSection.admissions, 'Admissions',
+          Icons.person_add_alt_1_outlined),
+      _NavItem(_WorkspaceSection.attendance, 'Attendance',
+          Icons.fact_check_outlined),
+    ]),
+    _NavGroup('ACADEMICS', [
+      _NavItem(_WorkspaceSection.academics, 'Academics',
+          Icons.menu_book_outlined),
+    ]),
+    _NavGroup('FINANCE', [
+      _NavItem(_WorkspaceSection.fees, 'Fees',
+          Icons.account_balance_wallet_outlined),
+      _NavItem(_WorkspaceSection.reports, 'Reports', Icons.bar_chart_rounded),
+    ]),
+    _NavGroup('OPERATIONS', [
+      _NavItem(_WorkspaceSection.staff, 'Staff & HR', Icons.badge_outlined),
+      _NavItem(_WorkspaceSection.library, 'Library', Icons.auto_stories_outlined),
+      _NavItem(_WorkspaceSection.transport, 'Transport',
+          Icons.directions_bus_outlined),
+      _NavItem(_WorkspaceSection.inventory, 'Inventory',
+          Icons.inventory_2_outlined),
+      _NavItem(_WorkspaceSection.visitors, 'Visitors & gate',
+          Icons.meeting_room_outlined),
+    ]),
+    _NavGroup('ENGAGEMENT', [
+      _NavItem(_WorkspaceSection.announcements, 'Announcements',
+          Icons.campaign_outlined),
+    ]),
+    _NavGroup('ADMINISTRATION', [
+      _NavItem(_WorkspaceSection.settings, 'Settings & audit',
+          Icons.settings_outlined),
+    ]),
   ];
 
   @override
@@ -79,16 +114,19 @@ class _DashboardPageState extends State<DashboardPage> {
     final user = context.watch<AuthService>().user;
 
     return Scaffold(
-      backgroundColor: _canvas,
+      backgroundColor: context.kitCanvas,
       drawer:
           wide ? null : Drawer(child: _buildSidebar(context, compact: true)),
       appBar: wide
           ? null
           : AppBar(
-              backgroundColor: Colors.white,
-              surfaceTintColor: Colors.white,
+              backgroundColor: context.kitSurface,
+              surfaceTintColor: Colors.transparent,
               title: const _BrandMark(compact: true),
-              actions: [_profileButton(context, user?.email)],
+              actions: [
+                const ThemeToggleButton(),
+                _profileButton(context, user?.email),
+              ],
             ),
       body: Row(
         children: [
@@ -104,37 +142,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     child: Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 1360),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (_selectedNav == 1)
-                              const StudentsPage()
-                            else if (_selectedNav == 2)
-                              const AdmissionsPage()
-                            else if (_selectedNav == 4)
-                              const AttendancePage()
-                            else if (_selectedNav == 5)
-                              const FeesPage()
-                            else ...[
-                              _buildWelcome(context),
-                              const SizedBox(height: 24),
-                              _buildStats(context, width),
-                              const SizedBox(height: 20),
-                              if (!_apiMode) ...[
-                                _buildInsights(context, width),
-                                const SizedBox(height: 20),
-                                _buildBottomRow(context, width),
-                              ] else ...[
-                                const SizedBox(height: 20),
-                                _buildLiveOverviewStatus(),
-                              ],
-                              const SizedBox(height: 18),
-                              _apiMode
-                                  ? const _LiveDataNote()
-                                  : const _DemoNote(),
-                            ],
-                          ],
-                        ),
+                        child: _buildSection(context, width),
                       ),
                     ),
                   ),
@@ -147,9 +155,60 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
+  Widget _buildSection(BuildContext context, double width) {
+    switch (_section) {
+      case _WorkspaceSection.students:
+        return const StudentsPage();
+      case _WorkspaceSection.admissions:
+        return const AdmissionsPage();
+      case _WorkspaceSection.attendance:
+        return const AttendancePage();
+      case _WorkspaceSection.academics:
+        return const AcademicsPage();
+      case _WorkspaceSection.fees:
+        return const FeesPage();
+      case _WorkspaceSection.reports:
+        return const ReportsPage();
+      case _WorkspaceSection.staff:
+        return const StaffPage();
+      case _WorkspaceSection.library:
+        return const LibraryPage();
+      case _WorkspaceSection.transport:
+        return const TransportPage();
+      case _WorkspaceSection.inventory:
+        return const InventoryPage();
+      case _WorkspaceSection.visitors:
+        return const VisitorsPage();
+      case _WorkspaceSection.announcements:
+        return const AnnouncementsPage();
+      case _WorkspaceSection.settings:
+        return const SettingsPage();
+      case _WorkspaceSection.overview:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildWelcome(context),
+            const SizedBox(height: 24),
+            _buildStats(context, width),
+            const SizedBox(height: 20),
+            if (!_apiMode) ...[
+              _buildInsights(context, width),
+              const SizedBox(height: 20),
+              _buildBottomRow(context, width),
+            ] else ...[
+              const SizedBox(height: 20),
+              _buildLiveOverviewStatus(),
+            ],
+            const SizedBox(height: 18),
+            _apiMode ? const _LiveDataNote() : const _DemoNote(),
+          ],
+        );
+    }
+  }
+
   Widget _buildSidebar(BuildContext context, {bool compact = false}) {
     return Container(
-      color: Colors.white,
+      color: context.kitSurface,
       padding:
           EdgeInsets.fromLTRB(compact ? 22 : 20, compact ? 28 : 26, 18, 18),
       child: Column(
@@ -158,30 +217,41 @@ class _DashboardPageState extends State<DashboardPage> {
           if (!compact)
             const _BrandMark()
           else
-            const Text('Workspace', style: TextStyle(color: _muted)),
-          const SizedBox(height: 34),
-          const _Eyebrow('SCHOOL WORKSPACE'),
-          const SizedBox(height: 12),
-          for (var i = 0; i < _navItems.length; i++)
-            _SidebarItem(
-              item: _navItems[i],
-              selected: _selectedNav == i,
-              onTap: () {
-                setState(() => _selectedNav = i);
-                if (compact) Navigator.pop(context);
-                if (i > 2 && i != 4 && i != 5) {
-                  _showComingSoon(_navItems[i].label);
-                }
-              },
+            Text('Workspace', style: TextStyle(color: context.kitSubtle)),
+          const SizedBox(height: 26),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var groupIndex = 0;
+                      groupIndex < _navGroups.length;
+                      groupIndex++) ...[
+                    if (groupIndex > 0) const SizedBox(height: 16),
+                    _Eyebrow(_navGroups[groupIndex].label),
+                    const SizedBox(height: 8),
+                    for (final item in _navGroups[groupIndex].items)
+                      _SidebarItem(
+                        item: item,
+                        selected: _section == item.section,
+                        onTap: () {
+                          setState(() => _section = item.section);
+                          if (compact) Navigator.pop(context);
+                        },
+                      ),
+                  ],
+                ],
+              ),
             ),
-          const Spacer(),
+          ),
+          const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFFF4F7FF),
+              color: context.kitWash(kKitBlue),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Row(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(Icons.help_outline_rounded, color: _blue, size: 19),
@@ -193,11 +263,11 @@ class _DashboardPageState extends State<DashboardPage> {
                       Text('Need a hand?',
                           style: TextStyle(
                               fontWeight: FontWeight.w700,
-                              color: _navy,
+                              color: context.kitInk,
                               fontSize: 12)),
                       SizedBox(height: 4),
                       Text('Your school workspace guide',
-                          style: TextStyle(color: _muted, fontSize: 11)),
+                          style: TextStyle(color: context.kitSubtle, fontSize: 11)),
                     ],
                   ),
                 ),
@@ -205,9 +275,9 @@ class _DashboardPageState extends State<DashboardPage> {
             ),
           ),
           const SizedBox(height: 14),
-          const Text('ASHTHVINAYAK SCHOOL  •  PREVIEW',
+          Text('ASHTHVINAYAK SCHOOL  •  PREVIEW',
               style: TextStyle(
-                  color: Color(0xFF9AA5B5), fontSize: 10, letterSpacing: 1.1)),
+                  color: context.kitSubtle, fontSize: 10, letterSpacing: 1.1)),
         ],
       ),
     );
@@ -217,35 +287,36 @@ class _DashboardPageState extends State<DashboardPage> {
     return Container(
       height: 76,
       padding: const EdgeInsets.symmetric(horizontal: 34),
-      decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(bottom: BorderSide(color: Color(0xFFE9EDF4)))),
+      decoration: BoxDecoration(
+          color: context.kitSurface,
+          border: Border(bottom: BorderSide(color: context.kitLine))),
       child: Row(
         children: [
-          const Text('School workspace',
-              style: TextStyle(color: _muted, fontSize: 13)),
+          Text('School workspace',
+              style: TextStyle(color: context.kitSubtle, fontSize: 13)),
           const Spacer(),
           SizedBox(
             width: 250,
             height: 42,
             child: TextField(
               decoration: InputDecoration(
-                hintText: 'Search anything...',
+                hintText: 'Search modules...',
                 hintStyle:
-                    const TextStyle(color: Color(0xFF9AA5B5), fontSize: 12),
-                prefixIcon: const Icon(Icons.search, size: 18, color: _muted),
+                    TextStyle(color: context.kitSubtle, fontSize: 12),
+                prefixIcon: Icon(Icons.search, size: 18, color: context.kitSubtle),
                 filled: true,
-                fillColor: _canvas,
+                fillColor: context.kitCanvas,
                 contentPadding: EdgeInsets.zero,
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(11),
                     borderSide: BorderSide.none),
               ),
-              onSubmitted: (_) => _showMessage(
-                  'Search will be available when school records are connected.'),
+              onSubmitted: _openModule,
             ),
           ),
           const SizedBox(width: 14),
+          const ThemeToggleButton(),
+          const SizedBox(width: 2),
           _profileButton(context, email),
         ],
       ),
@@ -271,17 +342,17 @@ class _DashboardPageState extends State<DashboardPage> {
         ],
         child: Row(
           children: [
-            const CircleAvatar(
+            CircleAvatar(
                 radius: 17,
-                backgroundColor: Color(0xFFE8EEFF),
+                backgroundColor: context.kitWash(kKitBlue),
                 child: Icon(Icons.person_outline, size: 19, color: _blue)),
             if (MediaQuery.sizeOf(context).width >= 700) ...[
               const SizedBox(width: 9),
               Text(email == null ? 'School Admin' : email,
-                  style: const TextStyle(
-                      color: _navy, fontSize: 12, fontWeight: FontWeight.w600)),
+                  style: TextStyle(
+                      color: context.kitInk, fontSize: 12, fontWeight: FontWeight.w600)),
               const SizedBox(width: 5),
-              const Icon(Icons.keyboard_arrow_down, color: _muted, size: 18),
+              Icon(Icons.keyboard_arrow_down, color: context.kitSubtle, size: 18),
             ],
           ],
         ),
@@ -297,13 +368,13 @@ class _DashboardPageState extends State<DashboardPage> {
         children: [
           Text('Good morning, School Admin 👋',
               style: TextStyle(
-                  color: _navy,
+                  color: context.kitInk,
                   fontSize: constraints.maxWidth < 500 ? 22 : 26,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.6)),
           const SizedBox(height: 6),
-          const Text('Here’s what’s happening at your school today.',
-              style: TextStyle(color: _muted, fontSize: 13)),
+          Text('Here’s what’s happening at your school today.',
+              style: TextStyle(color: context.kitSubtle, fontSize: 13)),
         ],
       );
       final controls = Row(
@@ -313,10 +384,10 @@ class _DashboardPageState extends State<DashboardPage> {
             onPressed: () => _showMessage(
                 'Calendar is part of the upcoming school setup workflow.'),
             icon: const Icon(Icons.calendar_today_outlined, size: 16),
-            label: const Text('12 Dec 2026'),
+            label: Text(kitDate(DateTime.now().toIso8601String())),
             style: OutlinedButton.styleFrom(
-                foregroundColor: _navy,
-                side: const BorderSide(color: Color(0xFFE0E6EF)),
+                foregroundColor: context.kitInk,
+                side: BorderSide(color: context.kitLine),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10))),
           ),
@@ -456,16 +527,16 @@ class _DashboardPageState extends State<DashboardPage> {
     if (_reportError != null) {
       return _Panel(
           child: Row(children: [
-        const Icon(Icons.cloud_off_outlined, color: _muted),
+        Icon(Icons.cloud_off_outlined, color: context.kitSubtle),
         const SizedBox(width: 10),
         Expanded(child: Text('Live summary unavailable: $_reportError')),
         TextButton(onPressed: _loadOverview, child: const Text('Retry')),
       ]));
     }
-    return const _Panel(
+    return _Panel(
         child: Text(
             'Summary values come from the school database. Detailed charts and activity feed are not connected yet.',
-            style: TextStyle(color: _muted)));
+            style: TextStyle(color: context.kitSubtle)));
   }
 
   Widget _buildInsights(BuildContext context, double width) {
@@ -503,7 +574,7 @@ class _DashboardPageState extends State<DashboardPage> {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.kitSurface,
       builder: (context) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(22, 8, 22, 28),
@@ -511,32 +582,47 @@ class _DashboardPageState extends State<DashboardPage> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Quick actions',
+                Text('Quick actions',
                     style: TextStyle(
-                        color: _navy,
+                        color: context.kitInk,
                         fontSize: 20,
                         fontWeight: FontWeight.w700)),
                 const SizedBox(height: 16),
                 for (final action in const [
-                  ('Add a student', Icons.person_add_alt_1_outlined),
-                  ('Take attendance', Icons.fact_check_outlined),
-                  ('Record a fee payment', Icons.payments_outlined),
-                  ('Post an announcement', Icons.campaign_outlined),
+                  (
+                    'Add a student',
+                    Icons.person_add_alt_1_outlined,
+                    _WorkspaceSection.students
+                  ),
+                  (
+                    'Take attendance',
+                    Icons.fact_check_outlined,
+                    _WorkspaceSection.attendance
+                  ),
+                  (
+                    'Record a fee payment',
+                    Icons.payments_outlined,
+                    _WorkspaceSection.fees
+                  ),
+                  (
+                    'Post an announcement',
+                    Icons.campaign_outlined,
+                    _WorkspaceSection.announcements
+                  ),
                 ])
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: CircleAvatar(
-                        backgroundColor: const Color(0xFFF0F4FF),
+                        backgroundColor: context.kitWash(kKitBlue),
                         child: Icon(action.$2, color: _blue, size: 19)),
                     title: Text(action.$1,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w600, color: _navy)),
-                    trailing: const Icon(Icons.arrow_forward_ios_rounded,
-                        size: 14, color: _muted),
+                        style: TextStyle(
+                            fontWeight: FontWeight.w600, color: context.kitInk)),
+                    trailing: Icon(Icons.arrow_forward_ios_rounded,
+                        size: 14, color: context.kitSubtle),
                     onTap: () {
                       Navigator.pop(context);
-                      _showMessage(
-                          '${action.$1} will be enabled when the school workspace is connected.');
+                      setState(() => _section = action.$3);
                     },
                   ),
               ]),
@@ -545,8 +631,22 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
-  void _showComingSoon(String section) =>
-      _showMessage('$section is planned for the Phase 1 workspace build.');
+  /// Opens the sidebar module whose name matches the search text.
+  void _openModule(String query) {
+    final term = query.trim().toLowerCase();
+    if (term.isEmpty) return;
+    for (final group in _navGroups) {
+      for (final item in group.items) {
+        if (item.label.toLowerCase().contains(term)) {
+          setState(() => _section = item.section);
+          _showMessage('Opened ${item.label}.');
+          return;
+        }
+      }
+    }
+    _showMessage(
+        'No module matches “$query”. Try students, fees, library or reports.');
+  }
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -575,7 +675,7 @@ class _BrandMark extends StatelessWidget {
           child: Text('ASHTHVINAYAK\nINTERNATIONAL SCHOOL',
               maxLines: 2,
               style: TextStyle(
-                  color: _navy,
+                  color: context.kitInk,
                   fontSize: compact ? 10 : 11,
                   height: 1.05,
                   fontWeight: FontWeight.w800,
@@ -589,17 +689,41 @@ class _Eyebrow extends StatelessWidget {
   final String label;
   @override
   Widget build(BuildContext context) => Text(label,
-      style: const TextStyle(
-          color: Color(0xFFA0AABA),
+      style: TextStyle(
+          color: context.kitSubtle,
           fontSize: 10,
           fontWeight: FontWeight.w700,
           letterSpacing: 1.2));
 }
 
 class _NavItem {
-  const _NavItem(this.label, this.icon);
+  const _NavItem(this.section, this.label, this.icon);
+  final _WorkspaceSection section;
   final String label;
   final IconData icon;
+}
+
+class _NavGroup {
+  const _NavGroup(this.label, this.items);
+  final String label;
+  final List<_NavItem> items;
+}
+
+enum _WorkspaceSection {
+  overview,
+  students,
+  admissions,
+  attendance,
+  academics,
+  fees,
+  reports,
+  staff,
+  library,
+  transport,
+  inventory,
+  visitors,
+  announcements,
+  settings,
 }
 
 class _SidebarItem extends StatelessWidget {
@@ -612,7 +736,7 @@ class _SidebarItem extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 5),
         child: Material(
-          color: selected ? const Color(0xFFEFF3FF) : Colors.transparent,
+          color: selected ? context.kitWash(kKitBlue) : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
           child: InkWell(
             borderRadius: BorderRadius.circular(10),
@@ -620,16 +744,22 @@ class _SidebarItem extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               child: Row(children: [
-                Icon(item.icon, size: 19, color: selected ? _blue : _muted),
+                Icon(item.icon, size: 19, color: selected ? _blue : context.kitSubtle),
                 const SizedBox(width: 12),
-                Text(item.label,
+                Expanded(
+                  child: Text(
+                    item.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        color: selected ? _blue : const Color(0xFF526174),
+                        color: selected ? _blue : context.kitSubtle,
                         fontSize: 13,
                         fontWeight:
-                            selected ? FontWeight.w700 : FontWeight.w500)),
+                            selected ? FontWeight.w700 : FontWeight.w500),
+                  ),
+                ),
                 if (selected) ...[
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   Container(
                       width: 6,
                       height: 6,
@@ -661,15 +791,21 @@ class _StatCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.kitSurface,
             borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: const Color(0xFFEBEFF5))),
+            border: Border.all(color: context.kitLine)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Text(data.label,
-                style: const TextStyle(
-                    color: _muted, fontSize: 12, fontWeight: FontWeight.w500)),
-            const Spacer(),
+            Expanded(
+              child: Text(
+                data.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    color: context.kitSubtle, fontSize: 12, fontWeight: FontWeight.w500),
+              ),
+            ),
+            const SizedBox(width: 8),
             Container(
                 width: 34,
                 height: 34,
@@ -681,8 +817,8 @@ class _StatCard extends StatelessWidget {
           const SizedBox(height: 15),
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(data.value,
-                style: const TextStyle(
-                    color: _navy,
+                style: TextStyle(
+                    color: context.kitInk,
                     fontSize: 25,
                     height: 1,
                     fontWeight: FontWeight.w700,
@@ -691,17 +827,17 @@ class _StatCard extends StatelessWidget {
             Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
                 decoration: BoxDecoration(
-                    color: const Color(0xFFE9F8F1),
+                    color: context.kitWash(kKitGreen),
                     borderRadius: BorderRadius.circular(20)),
                 child: Text(data.delta,
-                    style: const TextStyle(
-                        color: Color(0xFF15966A),
+                    style: TextStyle(
+                        color: context.kitGood,
                         fontSize: 10,
                         fontWeight: FontWeight.w700))),
           ]),
           const SizedBox(height: 8),
           Text(data.caption,
-              style: const TextStyle(color: Color(0xFF99A3B2), fontSize: 11)),
+              style: TextStyle(color: context.kitSubtle, fontSize: 11)),
         ]),
       );
 }
@@ -715,9 +851,9 @@ class _Panel extends StatelessWidget {
         width: double.infinity,
         padding: padding,
         decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.kitSurface,
             borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: const Color(0xFFEBEFF5))),
+            border: Border.all(color: context.kitLine)),
         child: child,
       );
 }
@@ -738,7 +874,7 @@ class _AttendanceCard extends StatelessWidget {
             DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                     value: period,
-                    style: const TextStyle(color: _muted, fontSize: 11),
+                    style: TextStyle(color: context.kitSubtle, fontSize: 11),
                     items: const [
                       DropdownMenuItem(
                           value: 'This week', child: Text('This week')),
@@ -755,12 +891,14 @@ class _AttendanceCard extends StatelessWidget {
               child: CustomPaint(
                   size: Size.infinite,
                   painter: _AttendanceChartPainter(
-                      isLastWeek: period == 'Last week'))),
+                      isLastWeek: period == 'Last week',
+                      gridColor: context.kitLine,
+                      labelColor: context.kitSubtle))),
           const SizedBox(height: 8),
-          const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             _LegendDot(color: _blue, label: 'Present'),
             SizedBox(width: 24),
-            _LegendDot(color: Color(0xFFDBE4F4), label: 'Absent / late'),
+            _LegendDot(color: context.kitWashLine(kKitBlue), label: 'Absent / late'),
           ]),
         ]),
       );
@@ -774,17 +912,23 @@ class _PanelTitle extends StatelessWidget {
   Widget build(BuildContext context) =>
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(title,
-            style: const TextStyle(
-                color: _navy, fontSize: 14, fontWeight: FontWeight.w700)),
+            style: TextStyle(
+                color: context.kitInk, fontSize: 14, fontWeight: FontWeight.w700)),
         const SizedBox(height: 4),
         Text(subtitle,
-            style: const TextStyle(color: Color(0xFF9AA5B5), fontSize: 11)),
+            style: TextStyle(color: context.kitSubtle, fontSize: 11)),
       ]);
 }
 
 class _AttendanceChartPainter extends CustomPainter {
-  _AttendanceChartPainter({required this.isLastWeek});
+  _AttendanceChartPainter({
+    required this.isLastWeek,
+    required this.gridColor,
+    required this.labelColor,
+  });
   final bool isLastWeek;
+  final Color gridColor;
+  final Color labelColor;
   @override
   void paint(Canvas canvas, Size size) {
     const left = 34.0;
@@ -793,9 +937,9 @@ class _AttendanceChartPainter extends CustomPainter {
     final chart =
         Rect.fromLTRB(left, top, size.width - 8, size.height - bottom);
     final gridPaint = Paint()
-      ..color = const Color(0xFFEEF1F6)
+      ..color = gridColor
       ..strokeWidth = 1;
-    final textStyle = const TextStyle(color: Color(0xFF9AA5B5), fontSize: 9);
+    final textStyle = TextStyle(color: labelColor, fontSize: 9);
     for (var i = 0; i < 4; i++) {
       final y = chart.top + chart.height * i / 3;
       canvas.drawLine(Offset(chart.left, y), Offset(chart.right, y), gridPaint);
@@ -869,7 +1013,7 @@ class _LegendDot extends StatelessWidget {
             height: 7,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 6),
-        Text(label, style: const TextStyle(color: _muted, fontSize: 10))
+        Text(label, style: TextStyle(color: context.kitSubtle, fontSize: 10))
       ]);
 }
 
@@ -892,11 +1036,11 @@ class _ClassStrengthCard extends StatelessWidget {
             Row(children: [
               Expanded(
                   child: Text(_classes[i].$1,
-                      style: const TextStyle(
-                          color: Color(0xFF526174), fontSize: 11))),
+                      style: TextStyle(
+                          color: context.kitSubtle, fontSize: 11))),
               Text('${_classes[i].$2}',
-                  style: const TextStyle(
-                      color: _navy, fontSize: 11, fontWeight: FontWeight.w700))
+                  style: TextStyle(
+                      color: context.kitInk, fontSize: 11, fontWeight: FontWeight.w700))
             ]),
             const SizedBox(height: 7),
             ClipRRect(
@@ -904,7 +1048,7 @@ class _ClassStrengthCard extends StatelessWidget {
                 child: LinearProgressIndicator(
                     value: _classes[i].$3,
                     minHeight: 7,
-                    backgroundColor: const Color(0xFFF0F3F8),
+                    backgroundColor: context.kitLine,
                     color: [
                       const Color(0xFF86A7FF),
                       const Color(0xFF5D85F1),
@@ -917,15 +1061,15 @@ class _ClassStrengthCard extends StatelessWidget {
           Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                  color: const Color(0xFFF6F8FC),
+                  color: context.kitCanvas,
                   borderRadius: BorderRadius.circular(10)),
-              child: const Row(children: [
-                Icon(Icons.info_outline, size: 15, color: _muted),
+              child: Row(children: [
+                Icon(Icons.info_outline, size: 15, color: context.kitSubtle),
                 SizedBox(width: 8),
                 Expanded(
                     child: Text(
                         'Enrollment snapshot for the current academic year',
-                        style: TextStyle(color: _muted, fontSize: 10)))
+                        style: TextStyle(color: context.kitSubtle, fontSize: 10)))
               ])),
         ]),
       );
@@ -947,14 +1091,14 @@ class _UpcomingCard extends StatelessWidget {
             title: 'Grade 10 • Mathematics',
             subtitle: 'Unit test · 9:00 AM',
             color: Color(0xFF2864E8)),
-        const Divider(height: 1, color: Color(0xFFEEF1F6)),
+        Divider(height: 1, color: context.kitLine),
         const _EventRow(
             day: '18',
             month: 'DEC',
             title: 'Fee installment due',
             subtitle: 'Term 2 · 36 students pending',
             color: Color(0xFFF19A38)),
-        const Divider(height: 1, color: Color(0xFFEEF1F6)),
+        Divider(height: 1, color: context.kitLine),
         const _EventRow(
             day: '22',
             month: 'DEC',
@@ -1002,12 +1146,12 @@ class _EventRow extends StatelessWidget {
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title,
-              style: const TextStyle(
-                  color: _navy, fontWeight: FontWeight.w600, fontSize: 11)),
+              style: TextStyle(
+                  color: context.kitInk, fontWeight: FontWeight.w600, fontSize: 11)),
           const SizedBox(height: 4),
-          Text(subtitle, style: const TextStyle(color: _muted, fontSize: 10))
+          Text(subtitle, style: TextStyle(color: context.kitSubtle, fontSize: 10))
         ])),
-        const Icon(Icons.chevron_right, color: Color(0xFFB0BAC8), size: 18),
+        Icon(Icons.chevron_right, color: context.kitSubtle, size: 18),
       ]));
 }
 
@@ -1070,13 +1214,13 @@ class _ActivityRow extends StatelessWidget {
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title,
-              style: const TextStyle(
-                  color: _navy, fontWeight: FontWeight.w600, fontSize: 11)),
+              style: TextStyle(
+                  color: context.kitInk, fontWeight: FontWeight.w600, fontSize: 11)),
           const SizedBox(height: 4),
-          Text(detail, style: const TextStyle(color: _muted, fontSize: 10))
+          Text(detail, style: TextStyle(color: context.kitSubtle, fontSize: 10))
         ])),
         Text(time,
-            style: const TextStyle(color: Color(0xFFA0AABA), fontSize: 9)),
+            style: TextStyle(color: context.kitSubtle, fontSize: 9)),
       ]));
 }
 
@@ -1087,9 +1231,9 @@ class _DemoNote extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       decoration: BoxDecoration(
-          color: const Color(0xFFFFF8E8),
+          color: context.kitWash(kKitAmber),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFFF5E7C2))),
+          border: Border.all(color: context.kitWashLine(kKitAmber))),
       child: const Row(children: [
         Icon(Icons.visibility_outlined, size: 16, color: Color(0xFF9D7628)),
         SizedBox(width: 9),
@@ -1107,11 +1251,11 @@ class _LiveDataNote extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       decoration: BoxDecoration(
-          color: const Color(0xFFEAF7F0),
+          color: context.kitWash(kKitGreen),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFFCDEBDD))),
-      child: const Row(children: [
-        Icon(Icons.cloud_done_outlined, size: 16, color: Color(0xFF15966A)),
+          border: Border.all(color: context.kitWashLine(kKitGreen))),
+      child: Row(children: [
+        Icon(Icons.cloud_done_outlined, size: 16, color: context.kitGood),
         SizedBox(width: 9),
         Expanded(
             child: Text(
