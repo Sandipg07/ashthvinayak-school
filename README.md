@@ -90,13 +90,17 @@ Theme tokens live in `lib/core/app_theme.dart` (`AppThemes`, `ThemeNotifier`, `T
 
 ## Hosting on Vercel
 
-The live site is served as a static Flutter Web bundle. `flutter build web --release --output dist` writes the bundle to `dist/`, and `vercel.json` tells Vercel to serve that folder with a single-page fallback so every route returns `index.html`.
+The live site is **https://ashthvinayak-school.vercel.app** and it runs in UI preview mode, so **View demo** opens the full workspace with sample data. The source lives in [Sandipg07/ashthvinayak-school](https://github.com/Sandipg07/ashthvinayak-school).
+
+The site is served as a static Flutter Web bundle. `flutter build web --release --output dist` writes the bundle to `dist/`, and `vercel.json` tells Vercel to serve that folder with a single-page fallback so every route returns `index.html`. `.vercelignore` keeps the source folders out of the upload, so Vercel does not try to compile `api/src` as serverless functions and `dist/assets` still ships.
 
 1. Build the bundle with `flutter build web --release --output dist`.
-2. Commit the refreshed `dist/` folder with the source change.
-3. Push to the `main` branch; Vercel redeploys the project and keeps the same production URL.
+2. Commit the refreshed `dist/` folder with the source change and push to `main`.
+3. Start a production deployment from the repository (`vercel` CLI, or a Vercel deployment for commit `main`). The production alias above keeps the same URL.
 
-The project runs in UI preview mode on Vercel because no Firebase or API values are supplied at build time. Contact links, forms that need a login, and live data stay unavailable until the `--dart-define` values below are added to the Vercel project.
+Vercel connects GitHub repositories through the account that owns the Vercel team. That account currently has access to `samarthmultiservices07-star` repositories only, so the project cannot be linked for automatic deploys on push yet. Link it once in **Vercel → Project → Settings → Git** after granting that GitHub account access to `Sandipg07/ashthvinayak-school`, or keep deploying through the CLI. Until then use `cd e2e` and `node live-smoke.mjs https://ashthvinayak-school.vercel.app/ --demo` to check the live site.
+
+The project runs in UI preview mode on Vercel because no Firebase or API values are supplied at build time. Live data stays unavailable until the `--dart-define` values below are added to the Vercel project.
 
 ## Tests
 

@@ -33,7 +33,23 @@ const text = await page.evaluate(() =>
 const hasView = await page.evaluate(
   () => !!document.querySelector('flutter-view, flt-glass-pane'),
 );
+
+let demoText = '';
+if (process.argv.includes('--demo')) {
+  await page.getByRole('button', { name: 'View demo' }).click();
+  await page.waitForTimeout(2500);
+  demoText = await page.evaluate(() =>
+    document.body.innerText.replace(/\s+/g, ' ').trim().slice(0, 500),
+  );
+}
+
 await page.screenshot({ path: 'live-smoke.png' });
 
-console.log(JSON.stringify({ url, title, hasView, text, errors: errors.slice(0, 12) }, null, 2));
+console.log(
+  JSON.stringify(
+    { url, title, hasView, text, demoText, errors: errors.slice(0, 12) },
+    null,
+    2,
+  ),
+);
 await browser.close();
