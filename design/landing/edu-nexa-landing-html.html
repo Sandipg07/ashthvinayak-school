@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduNexa - School Management ERP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e3f2fd 100%);
+            color: #424242;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1976D2;
+        }
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #424242;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover {
+            color: #1976D2;
+        }
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+        .btn {
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-size: 1rem;
+        }
+        .btn-primary {
+            background: #1976D2;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #1565C0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(25, 118, 210, 0.25);
+        }
+        .btn-secondary {
+            background: white;
+            color: #1976D2;
+            border: 2px solid #1976D2;
+        }
+        .btn-secondary:hover {
+            background: #f5f9ff;
+            transform: translateY(-2px);
+        }
+        .hero {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #1a237e;
+            margin-bottom: 1rem;
+        }
+        .hero p {
+            font-size: 1.5rem;
+            color: #666;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+        .feature-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: #e3f2fd;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.25rem;
+            font-size: 1.5rem;
+            color: #1976D2;
+        }
+        .feature-card h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: #1a237e;
+        }
+        .feature-card p {
+            color: #666;
+            line-height: 1.5;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 4rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .stat-item {
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1976D2;
+            margin-bottom: 0.5rem;
+        }
+        .stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+        .cta-section {
+            background: linear-gradient(135deg, #1976D2 0%, #1565C0 100%);
+            color: white;
+            text-align: center;
+            padding: 4rem 2rem;
+            border-radius: 16px;
+            margin-bottom: 4rem;
+        }
+        .cta-section h2 {
+            font-size: 2.25rem;
+            margin-bottom: 1rem;
+        }
+        .cta-section p {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+        .responsive-btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        .dashboard-stat {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .dashboard-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #1976D2;
+        }
+        .dashboard-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 0.25rem;
+        }
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            .hero p {
+                font-size: 1.1rem;
+            }
+            .nav-links {
+                display: none;
+            }
+            .responsive-btn-group {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">✨ EduNexa</div>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#dashboard">Dashboard</a></li>
+                <li><a href="#stats">Stats</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="cta-buttons">
+                <button class="btn btn-secondary" onclick="showDemo()">View Demo</button>
+                <button class="btn btn-primary" onclick="getStarted()">Get Started</button>
+            </div>
+        </div>
+
+        <!-- Hero Section -->
+        <div class="hero">
+            <h1>Complete School Management System</h1>
+            <p>EduNexa is a production-ready, multi-tenant School ERP built for Indian schools. Manage admissions, fees, exams, and more from one unified platform.</p>
+            <div style="margin-top: 2rem;">
+                <button class="btn btn-primary" style="margin-right: 1rem;" onclick="startSignUp()">Sign Up</button>
+                <button class="btn btn-secondary" onclick="startSignIn()">Sign In</button>
+            </div>
+        </div>
+
+        <!-- Features Grid -->
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <h3>Student Management</h3>
+                <p>Complete SIS with UDISE+ and APAAR ID support. Track student progress through holistic assessment.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-receipt"></i>
+                </div>
+                <h3>Fee Collection</h3>
+                <p>Integrated payment gateways (Razorpay, Paytm, HDFC). QR-based payments with auto-reconciliation.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3>Analytics & Reports</h3>
+                <p>Advanced dashboards with real-time insights. Export reports in PDF, Excel, and CSV formats.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Secure & Compliant</h3>
+                <p>DPDP Act 2023 compliant with verifiable parental consent. AES-256 encryption and multi-tenant isolation.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h3>Parent Portal</h3>
+                <p>Real-time notifications, fee payments, attendance tracking, and homework assignments on mobile.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <h3>Flutter Web</h3>
+                <p>Modern Flutter Web UI with Material 3 design. Fast, responsive, and consistent across devices.</p>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div id="stats" class="stats">
+            <div class="stat-item">
+                <div class="stat-number">50+</div>
+                <div class="stat-label">School Modules</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">✓</div>
+                <div class="stat-label">CBSE PARIKSHA Compliant</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">✓</div>
+                <div class="stat-label">DPDP Act 2023 Compliant</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">✓</div>
+                <div class="stat-label">Multi-Board Support</div>
+            </div>
+        </div>
+
+        <!-- Call to Action -->
+        <div class="cta-section" id="contact">
+            <h2>Ready to Transform Your School Management?</h2>
+            <p>Start your free trial today. No credit card required.</p>
+            <div class="responsive-btn-group">
+                <button class="btn btn-primary" style="padding: 1rem 3rem;" onclick="getStarted()">Start Free Trial</button>
+                <button class="btn btn-secondary" style="padding: 1rem 3rem;" onclick="scheduleDemo()">Schedule Demo</button>
+            </div>
+        </div>
+
+        <!-- Dashboard Preview -->
+        <div id="dashboard" class="dashboard-preview">
+            <h2 style="text-align: center; margin-bottom: 2rem;">Real-time Dashboard</h2>
+            <div class="dashboard-grid">
+                <div class="dashboard-stat">
+                    <div class="dashboard-value">1,248</div>
+                    <div class="dashboard-label">Active Students</div>
+                </div>
+                <div class="dashboard-stat">
+                    <div class="dashboard-value">84.5%</div>
+                    <div class="dashboard-label">Fee Collection</div>
+                </div>
+                <div class="dashboard-stat">
+                    <div class="dashboard-value">98%</div>
+                    <div class="dashboard-label">Attendance Rate</div>
+                </div>
+                <div class="dashboard-stat">
+                    <div class="dashboard-value">₹2.4L</div>
+                    <div class="dashboard-label">Monthly Revenue</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showDemo() {
+            alert('Demo page would open here with interactive walkthrough');
+        }
+        function getStarted() {
+            alert('Redirecting to signup page...');
+        }
+        function scheduleDemo() {
+            alert('Scheduling demo - please fill contact form');
+        }
+        function startSignUp() {
+            window.location.hash = '/signup';
+        }
+        function startSignIn() {
+            window.location.hash = '/login';
+        }
+    </script>
+</body>
+</html>

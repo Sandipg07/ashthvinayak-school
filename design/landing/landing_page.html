@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduNexa - School Management ERP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #424242;
+        }
+
+        .landing-container {
+            min-height: 100vh;
+            padding: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .desktop-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 40px;
+            align-items: center;
+            min-height: 80vh;
+        }
+
+        .mobile-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .desktop-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .mobile-layout {
+                padding: 0 24px;
+            }
+        }
+
+        .logo-section {
+            text-align: left;
+        }
+
+        .logo {
+            font-size: 48px;
+            font-weight: 700;
+            color: #1976D2;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 36px;
+            }
+        }
+
+        .tagline {
+            font-size: 20px;
+            font-weight: 400;
+            color: #424242;
+            margin-bottom: 40px;
+            max-width: 500px;
+        }
+
+        @media (max-width: 768px) {
+            .tagline {
+                font-size: 18px;
+                margin-bottom: 24px;
+            }
+        }
+
+        .features-list {
+            list-style: none;
+            margin-bottom: 40px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .feature-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+
+        .feature-text {
+            font-size: 16px;
+            font-weight: 400;
+            color: #333333;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 16px;
+        }
+
+        @media (max-width: 480px) {
+            .cta-buttons {
+                flex-direction: column;
+            }
+        }
+
+        .btn-signin, .btn-signup {
+            flex: 1;
+            padding: 16px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-signin {
+            background-color: #1976D2;
+            color: white;
+            border: none;
+        }
+
+        .btn-signup {
+            background-color: transparent;
+            color: #1976D2;
+            border: 2px solid #1976D2;
+        }
+
+        .btn-signin:hover, .btn-signup:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(25, 118, 210, 0.2);
+        }
+
+        .illustration {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+        }
+
+        .hero-illustration {
+            background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+            border-radius: 24px;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 40px;
+        }
+
+        .hero-illustration::before {
+            content: '';
+            display: block;
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(45deg, #1976D2, #424242);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+
+        .check-icon {
+            width: 20px;
+            height: 20px;
+            fill: #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <div class="landing-container">
+        <div class="desktop-layout">
+            <div class="logo-section">
+                <div class="logo">EduNexa</div>
+                <p class="tagline">Complete School Management System for Modern Indian Schools</p>
+
+                <ul class="features-list">
+                    <li class="feature-item">
+                        <svg class="feature-icon" viewBox="0 0 24 24">
+                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                        </svg>
+                        <span class="feature-text">CBSE & ICSE Exam Management</span>
+                    </li>
+                    <li class="feature-item">
+                        <svg class="feature-icon" viewBox="0 0 24 24">
+                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                        </svg>
+                        <span class="feature-text">Integrated Fee Collection</span>
+                    </li>
+                    <li class="feature-item">
+                        <svg class="feature-icon" viewBox="0 0 24 24">
+                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                        </svg>
+                        <span class="feature-text">Parent Mobile App</span>
+                    </li>
+                    <li class="feature-item">
+                        <svg class="feature-icon" viewBox="0 0 24 24">
+                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                        </svg>
+                        <span class="feature-text">Digital Certificates</span>
+                    </li>
+                </ul>
+
+                <div class="cta-buttons">
+                    <button class="btn-signin">Sign In</button>
+                    <button class="btn-signup">Sign Up</button>
+                </div>
+            </div>
+
+            <div>
+                <div class="hero-illustration"></div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
