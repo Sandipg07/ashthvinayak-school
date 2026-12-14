@@ -63,7 +63,7 @@ The Flutter workspace renders every module from one grouped sidebar. Each screen
 | Engagement | Announcements | `/notifications`, `/notifications/:id/publish` |
 | Administration | Academic years, classes, settings, audit | `/academic-years`, `/classes`, `/settings`, `/audit/events` |
 
-Automated checks: `flutter analyze` reports no issues, `flutter test` passes 13 unit and widget tests, and `flutter build web` produces `build/web`. The Playwright suite in `e2e/` runs 8 browser tests against that build: landing page, demo entry, sidebar modules, module search, student grade filter, inventory movement, announcement publish and a phone-size drawer. Start it with `cd e2e && npx playwright test`; see the README for setup.
+Automated checks: `flutter analyze` reports no issues, `flutter test` passes 16 unit and widget tests, and `flutter build web` produces `build/web`. The Playwright suite in `e2e/` runs 8 browser tests against that build: landing page, demo entry, sidebar modules, module search, student grade filter, inventory movement, announcement publish and a phone-size drawer. Start it with `cd e2e && npx playwright test`; see the README for setup.
 
 ### Theming
 

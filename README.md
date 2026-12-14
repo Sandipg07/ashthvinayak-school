@@ -88,6 +88,16 @@ Every screen supports a light and a dark theme. Light keeps the original brand l
 
 Theme tokens live in `lib/core/app_theme.dart` (`AppThemes`, `ThemeNotifier`, `ThemeToggleButton` and the `context.kit*` colour helpers). Module code reads surfaces and text colours from those helpers instead of hard-coded hex values, so a new screen inherits both themes automatically.
 
+## Hosting on Vercel
+
+The live site is served as a static Flutter Web bundle. `flutter build web --release --output dist` writes the bundle to `dist/`, and `vercel.json` tells Vercel to serve that folder with a single-page fallback so every route returns `index.html`.
+
+1. Build the bundle with `flutter build web --release --output dist`.
+2. Commit the refreshed `dist/` folder with the source change.
+3. Push to the `main` branch; Vercel redeploys the project and keeps the same production URL.
+
+The project runs in UI preview mode on Vercel because no Firebase or API values are supplied at build time. Contact links, forms that need a login, and live data stay unavailable until the `--dart-define` values below are added to the Vercel project.
+
 ## Tests
 
 ```powershell

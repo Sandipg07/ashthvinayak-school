@@ -137,8 +137,6 @@ class _TransportPageState extends State<TransportPage> {
     _api = context.read<EduNexaApi>();
     _live = _api.isLiveMode;
     if (_live) {
-      // Routes and assignments have no read endpoint yet, so clear the demo
-      // examples before the live fleet loads.
       _routes.clear();
       _assignments.clear();
       _load();
@@ -169,6 +167,49 @@ class _TransportPageState extends State<TransportPage> {
       } catch (error, stackTrace) {
         logApiError(error, stackTrace);
       }
+      final routeRows = <_RouteRecord>[];
+      try {
+        final routes = await _api.get('/transport/routes');
+        for (final row in (routes['data'] as List<dynamic>? ?? const [])
+            .whereType<Map<String, dynamic>>()) {
+          final stops = (row['stops'] as List<dynamic>? ?? const [])
+              .whereType<Map<String, dynamic>>()
+              .map((stop) {
+            final time = stop['arrival_time']?.toString() ?? '';
+            return _StopRecord(
+              name: stop['name']?.toString() ?? 'Stop',
+              sequence: (stop['sequence'] as num?)?.toInt() ?? 0,
+              arrivalTime: time.length >= 5 ? time.substring(0, 5) : time,
+              id: stop['stop_id']?.toString(),
+            );
+          }).toList()
+            ..sort((a, b) => a.sequence.compareTo(b.sequence));
+          routeRows.add(_RouteRecord(
+            name: row['name']?.toString() ?? 'Route',
+            vehicle: row['registration_number']?.toString() ?? 'No vehicle',
+            stops: stops,
+            id: row['route_id']?.toString(),
+          ));
+        }
+      } catch (error, stackTrace) {
+        logApiError(error, stackTrace);
+      }
+
+      final assignmentRows = <_AssignmentRecord>[];
+      try {
+        final assignments = await _api.get('/transport/assignments');
+        for (final row in (assignments['data'] as List<dynamic>? ?? const [])
+            .whereType<Map<String, dynamic>>()) {
+          assignmentRows.add(_AssignmentRecord(
+            student: row['student_name']?.toString() ?? 'Student',
+            route: row['route_name']?.toString() ?? 'Route',
+            stop: row['stop_name']?.toString() ?? 'Stop',
+          ));
+        }
+      } catch (error, stackTrace) {
+        logApiError(error, stackTrace);
+      }
+
       if (!mounted) return;
       setState(() {
         _vehicles
@@ -184,6 +225,12 @@ class _TransportPageState extends State<TransportPage> {
                     fitness: row['fitness_expires_on']?.toString(),
                     id: row['vehicle_id']?.toString(),
                   )));
+        _routes
+          ..clear()
+          ..addAll(routeRows);
+        _assignments
+          ..clear()
+          ..addAll(assignmentRows);
         _loading = false;
       });
     } catch (error, stackTrace) {

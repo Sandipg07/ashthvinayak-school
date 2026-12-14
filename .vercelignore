@@ -1,0 +1,17 @@
+# Only the prebuilt Flutter Web bundle in dist/ is served by Vercel.
+# Keeping the source folders out of the upload stops Vercel from treating
+# api/src as serverless functions and failing the static build.
+api
+assets
+design
+docs
+e2e
+lib
+scripts
+test
+web
+pubspec.yaml
+pubspec.lock
+analysis_options.yaml
+.dart_tool
+.metadata

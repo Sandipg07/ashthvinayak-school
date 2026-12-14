@@ -135,7 +135,6 @@ class _LibraryPageState extends State<LibraryPage> {
     _api = context.read<EduNexaApi>();
     _live = _api.isLiveMode;
     if (_live) {
-      // Loans have no read endpoint yet; do not present demo loans as real.
       _loans.clear();
       _load();
     }
@@ -185,8 +184,30 @@ class _LibraryPageState extends State<LibraryPage> {
         logApiError(error, stackTrace);
       }
 
+      final loanRows = <_LoanRecord>[];
+      try {
+        final loans =
+            await _api.get('/library/loans', query: {'status': 'active'});
+        for (final row in (loans['data'] as List<dynamic>? ?? const [])
+            .whereType<Map<String, dynamic>>()) {
+          loanRows.add(_LoanRecord(
+            bookTitle: row['book_title']?.toString() ?? 'Book',
+            borrower: row['borrower_name']?.toString() ?? 'Unknown borrower',
+            dueOn: (row['due_on']?.toString() ?? '').split('T').first,
+            id: row['library_loan_id']?.toString(),
+            bookId: row['book_id']?.toString(),
+            returned: row['returned_at'] != null,
+          ));
+        }
+      } catch (error, stackTrace) {
+        logApiError(error, stackTrace);
+      }
+
       if (!mounted) return;
       setState(() {
+        _loans
+          ..clear()
+          ..addAll(loanRows);
         _books
           ..clear()
           ..addAll(bookRows.map((row) => _BookRecord(

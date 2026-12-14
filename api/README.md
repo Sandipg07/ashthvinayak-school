@@ -55,11 +55,11 @@ For local development, use Application Default Credentials or set `FIREBASE_SERV
 - `GET/POST /api/v1/exams`, `PATCH /api/v1/exams/:examId/status` — create exams and advance exam lifecycle.
 - `PUT/GET /api/v1/exams/:examId/results`, `POST /api/v1/exams/:examId/verify-results` — enter, verify and read marks; publication is blocked until saved marks are verified.
 - `GET/POST /api/v1/assignments` — create and list class assignments.
-- `GET/POST /api/v1/staff`, `POST /api/v1/staff/:staffId/leave-requests` — staff directory and basic leave requests.
-- `GET/POST /api/v1/library/books`, `POST /api/v1/library/loans`, `POST /api/v1/library/loans/:loanId/return` — catalog and circulation basics.
-- `GET/POST /api/v1/transport/vehicles`, `POST /api/v1/transport/routes`, `POST /api/v1/transport/routes/:routeId/stops`, `POST /api/v1/transport/assignments` — transport setup and student allocation.
+- `GET/POST /api/v1/staff`, `GET/POST /api/v1/staff/leave-requests` and `POST /api/v1/staff/:staffId/leave-requests` — staff directory and leave requests. The list route accepts `?status=pending|approved|rejected|cancelled|all`.
+- `GET/POST /api/v1/library/books`, `GET/POST /api/v1/library/loans`, `POST /api/v1/library/loans/:loanId/return` — catalog and circulation. The loan list accepts `?status=active|returned|all` and returns the book title, the borrower name and an overdue flag.
+- `GET/POST /api/v1/transport/vehicles`, `GET/POST /api/v1/transport/routes`, `POST /api/v1/transport/routes/:routeId/stops`, `GET/POST /api/v1/transport/assignments` — transport setup, stops and student allocation. The route list returns each route with its vehicle and ordered stops.
 - `GET/POST /api/v1/inventory/items`, `POST /api/v1/inventory/items/:itemId/stock-transactions` — inventory and stock ledger basics.
-- `POST /api/v1/visitors`, `POST /api/v1/visits/:visitId/check-out` — visitor check-in and check-out.
+- `GET/POST /api/v1/visitors`, `POST /api/v1/visits/:visitId/check-out` — visitor gate log. The list accepts `?status=open|closed|all` and returns the visitor, host, purpose and check-in/out times.
 
 Authenticated API requests require `Authorization: Bearer <Firebase ID token>` and `X-School-ID: <UUID>`. The API verifies both identity and active membership server-side.
 

@@ -101,11 +101,36 @@ class _VisitorsPageState extends State<VisitorsPage> {
     _api = context.read<EduNexaApi>();
     _live = _api.isLiveMode;
     if (_live) {
-      // The API has no visit list route yet, so live mode must not show the
-      // demo gate log as if it were real.
       _visits.clear();
-      _visits.addAll(const []);
-      _filter = 'All visitors';
+      _load();
+    }
+  }
+
+  Future<void> _load() async {
+    try {
+      final response = await _api.get('/visitors');
+      final rows = (response['data'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map((row) => _VisitRecord(
+                name: row['full_name']?.toString() ?? 'Visitor',
+                organization: row['organization']?.toString() ?? '',
+                phone: row['phone']?.toString() ?? '',
+                host: row['host_name']?.toString() ?? '—',
+                purpose: row['purpose']?.toString() ?? '',
+                checkedInAt: row['checked_in_at']?.toString() ?? '',
+                checkedOutAt: row['checked_out_at']?.toString(),
+                status: row['status']?.toString() ?? 'checked_in',
+                id: row['visit_id']?.toString(),
+              ))
+          .toList();
+      if (!mounted) return;
+      setState(() {
+        _visits
+          ..clear()
+          ..addAll(rows);
+      });
+    } catch (error, stackTrace) {
+      logApiError(error, stackTrace);
     }
   }
 

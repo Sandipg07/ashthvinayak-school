@@ -92,6 +92,30 @@ phase3.post('/library/books', requireRoles('school_owner', 'school_admin', 'libr
   } catch (error) { next(error); }
 });
 
+phase3.get('/library/loans', requireRoles('school_owner', 'school_admin', 'principal', 'librarian'), async (req, res, next) => {
+  try {
+    const current = tenant(req);
+    const { status } = z.object({ status: z.enum(['active', 'returned', 'all']).default('all') }).parse(req.query);
+    const result = await withTenantDb(current.schoolId, (db) => db.query(
+      `SELECT l.library_loan_id, l.book_id, b.title AS book_title, l.student_id, l.staff_id,
+              COALESCE(NULLIF(TRIM(s.first_name || ' ' || s.last_name), ''), st.full_name) AS borrower_name,
+              l.issued_at, l.due_on, l.returned_at, l.fine_paise,
+              (l.returned_at IS NULL AND l.due_on < CURRENT_DATE) AS overdue
+         FROM library_loans l
+         JOIN books b ON b.school_id = l.school_id AND b.book_id = l.book_id
+         LEFT JOIN students s ON s.school_id = l.school_id AND s.student_id = l.student_id
+         LEFT JOIN staff st ON st.school_id = l.school_id AND st.staff_id = l.staff_id
+        WHERE l.school_id = $1::uuid
+          AND ($2 = 'all'
+               OR ($2 = 'active' AND l.returned_at IS NULL)
+               OR ($2 = 'returned' AND l.returned_at IS NOT NULL))
+        ORDER BY l.issued_at DESC
+        LIMIT 200`, [current.schoolId, status],
+    ));
+    res.json({ data: result.rows });
+  } catch (error) { next(error); }
+});
+
 phase3.post('/library/loans', requireRoles('school_owner', 'school_admin', 'librarian'), async (req, res, next) => {
   try {
     const current = tenant(req);
@@ -111,6 +135,23 @@ phase3.post('/library/loans', requireRoles('school_owner', 'school_admin', 'libr
     });
     if (!result) { res.status(409).json({ error: { code: 'BOOK_UNAVAILABLE' } }); return; }
     res.status(201).json({ data: result });
+  } catch (error) { next(error); }
+});
+
+phase3.get('/staff/leave-requests', requireRoles('school_owner', 'school_admin', 'principal', 'hr_manager'), async (req, res, next) => {
+  try {
+    const current = tenant(req);
+    const { status } = z.object({ status: z.enum(['pending', 'approved', 'rejected', 'cancelled', 'all']).default('all') }).parse(req.query);
+    const result = await withTenantDb(current.schoolId, (db) => db.query(
+      `SELECT l.staff_leave_request_id, l.staff_id, st.full_name AS staff_name, l.starts_on, l.ends_on,
+              l.reason, l.status, l.reviewed_by, l.created_at
+         FROM staff_leave_requests l
+         JOIN staff st ON st.school_id = l.school_id AND st.staff_id = l.staff_id
+        WHERE l.school_id = $1::uuid AND ($2 = 'all' OR l.status = $2)
+        ORDER BY l.created_at DESC
+        LIMIT 200`, [current.schoolId, status],
+    ));
+    res.json({ data: result.rows });
   } catch (error) { next(error); }
 });
 
@@ -158,6 +199,29 @@ phase3.post('/transport/vehicles', requireRoles('school_owner', 'school_admin', 
   } catch (error) { next(error); }
 });
 
+phase3.get('/transport/routes', requireRoles('school_owner', 'school_admin', 'principal', 'transport_manager'), async (req, res, next) => {
+  try {
+    const current = tenant(req);
+    const result = await withTenantDb(current.schoolId, (db) => db.query(
+      `SELECT r.route_id, r.name, r.is_active, r.vehicle_id, v.registration_number,
+              COALESCE(
+                json_agg(
+                  json_build_object('stop_id', s.stop_id, 'name', s.name, 'sequence', s.sequence, 'arrival_time', s.arrival_time)
+                  ORDER BY s.sequence
+                ) FILTER (WHERE s.stop_id IS NOT NULL),
+                '[]'::json
+              ) AS stops
+         FROM transport_routes r
+         LEFT JOIN vehicles v ON v.school_id = r.school_id AND v.vehicle_id = r.vehicle_id
+         LEFT JOIN transport_stops s ON s.school_id = r.school_id AND s.route_id = r.route_id
+        WHERE r.school_id = $1::uuid
+        GROUP BY r.route_id, r.name, r.is_active, r.vehicle_id, v.registration_number
+        ORDER BY r.name`, [current.schoolId],
+    ));
+    res.json({ data: result.rows });
+  } catch (error) { next(error); }
+});
+
 phase3.post('/transport/routes', requireRoles('school_owner', 'school_admin', 'transport_manager'), async (req, res, next) => {
   try {
     const current = tenant(req);
@@ -183,6 +247,23 @@ phase3.post('/transport/routes/:routeId/stops', requireRoles('school_owner', 'sc
       [current.schoolId, routeId, input.name, input.sequence, input.arrivalTime ?? null],
     ));
     res.status(201).json({ data: result.rows[0] });
+  } catch (error) { next(error); }
+});
+
+phase3.get('/transport/assignments', requireRoles('school_owner', 'school_admin', 'principal', 'transport_manager'), async (req, res, next) => {
+  try {
+    const current = tenant(req);
+    const result = await withTenantDb(current.schoolId, (db) => db.query(
+      `SELECT a.student_id, NULLIF(TRIM(s.first_name || ' ' || s.last_name), '') AS student_name,
+              a.route_id, r.name AS route_name, a.stop_id, st.name AS stop_name, a.starts_on, a.ends_on
+         FROM transport_assignments a
+         JOIN students s ON s.school_id = a.school_id AND s.student_id = a.student_id
+         JOIN transport_routes r ON r.school_id = a.school_id AND r.route_id = a.route_id
+         JOIN transport_stops st ON st.school_id = a.school_id AND st.stop_id = a.stop_id
+        WHERE a.school_id = $1::uuid AND (a.ends_on IS NULL OR a.ends_on >= CURRENT_DATE)
+        ORDER BY student_name`, [current.schoolId],
+    ));
+    res.json({ data: result.rows });
   } catch (error) { next(error); }
 });
 
@@ -256,6 +337,26 @@ phase3.post('/inventory/items/:itemId/stock-transactions', requireRoles('school_
     });
     if (!result) { res.status(409).json({ error: { code: 'ITEM_NOT_FOUND_OR_STOCK_NEGATIVE' } }); return; }
     res.status(201).json({ data: result });
+  } catch (error) { next(error); }
+});
+
+phase3.get('/visitors', requireRoles('school_owner', 'school_admin', 'principal', 'receptionist'), async (req, res, next) => {
+  try {
+    const current = tenant(req);
+    const { status } = z.object({ status: z.enum(['open', 'closed', 'all']).default('all') }).parse(req.query);
+    const result = await withTenantDb(current.schoolId, (db) => db.query(
+      `SELECT v.visit_id, vt.visitor_id, vt.full_name, vt.phone, vt.organization,
+              v.host_name, v.purpose, v.status, v.checked_in_at, v.checked_out_at
+         FROM visits v
+         JOIN visitors vt ON vt.school_id = v.school_id AND vt.visitor_id = v.visitor_id
+        WHERE v.school_id = $1::uuid
+          AND ($2 = 'all'
+               OR ($2 = 'open' AND v.status IN ('expected', 'checked_in'))
+               OR ($2 = 'closed' AND v.status IN ('checked_out', 'cancelled')))
+        ORDER BY v.checked_in_at DESC NULLS LAST
+        LIMIT 200`, [current.schoolId, status],
+    ));
+    res.json({ data: result.rows });
   } catch (error) { next(error); }
 });
 

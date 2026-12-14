@@ -126,7 +126,6 @@ class _StaffPageState extends State<StaffPage> {
     _api = context.read<EduNexaApi>();
     _live = _api.isLiveMode;
     if (_live) {
-      // Leave requests have no read endpoint yet; start empty in live mode.
       _leaves.clear();
       _load();
     }
@@ -139,6 +138,22 @@ class _StaffPageState extends State<StaffPage> {
     });
     try {
       final response = await _api.get('/staff');
+      final leaveRows = <_LeaveRecord>[];
+      try {
+        final leaves = await _api.get('/staff/leave-requests');
+        for (final row in (leaves['data'] as List<dynamic>? ?? const [])
+            .whereType<Map<String, dynamic>>()) {
+          leaveRows.add(_LeaveRecord(
+            staffName: row['staff_name']?.toString() ?? 'Staff member',
+            startsOn: row['starts_on']?.toString() ?? '',
+            endsOn: row['ends_on']?.toString() ?? '',
+            reason: row['reason']?.toString() ?? '',
+            status: row['status']?.toString() ?? 'pending',
+          ));
+        }
+      } catch (error, stackTrace) {
+        logApiError(error, stackTrace);
+      }
       if (!mounted) return;
       setState(() {
         _staff
@@ -155,6 +170,9 @@ class _StaffPageState extends State<StaffPage> {
                     id: row['staff_id']?.toString(),
                     joinedOn: row['joined_on']?.toString(),
                   )));
+        _leaves
+          ..clear()
+          ..addAll(leaveRows);
         _loading = false;
       });
     } catch (error, stackTrace) {
